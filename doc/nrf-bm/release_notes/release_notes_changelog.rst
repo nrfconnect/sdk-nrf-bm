@@ -303,7 +303,11 @@ Bluetooth LE samples
 
 * Updated:
 
-  * All samples that use the :ref:`lib_peer_manager` library to use a minimum encryption key size of 16 bytes in their default security parameters.
+  * All samples that use the :ref:`lib_peer_manager` library to:
+
+    * Use a minimum encryption key size of 16 bytes in their default security parameters.
+    * Enable LE Secure Connections (LESC).
+    * Request Man-In-The-Middle (MITM) protection.
   * The following samples and applications to call the :c:func:`sd_ble_gatts_sys_attr_set` function only in response to the :c:macro:`BLE_GATTS_EVT_SYS_ATTR_MISSING` event:
 
     * :ref:`ug_dfu_firmware_loader` (Bluetooth LE)
