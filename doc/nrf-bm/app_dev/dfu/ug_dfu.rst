@@ -12,6 +12,11 @@ Firmware updates are transferred to a device using `MCUmgr`_, which has transpor
 
 More detailed information about specific concepts can be found in :ref:`dfu_memory_partitioning` and :ref:`ug_bootloader_keys` sections.
 
+.. note::
+   |BMshort| does not support downgrade prevention.
+   MCUboot boots any correctly signed image, even if its version is older than the version previously installed on the device.
+   The Kconfig options described in `MCUboot downgrade prevention`_ are not supported in |BMshort|, so do not enable them.
+
 Partition Configuration
 ***********************
 
