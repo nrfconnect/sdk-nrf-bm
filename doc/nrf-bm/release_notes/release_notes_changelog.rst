@@ -120,7 +120,10 @@ Filesystem
 
 * :ref:`lib_bm_zms`:
 
-  * Fixed an issue where a failing operation result would not be cleared before processing the next operation.
+  * Fixed:
+
+    * An issue where a failing operation result would not be cleared before processing the next operation.
+    * An issue where a write operation after garbage collection could write the data with incorrect length.
 
 Memfault
 --------
