@@ -1167,3 +1167,64 @@ ZTEST_F(bm_zms, test_zms_calc_free_space_keeps_cycle)
 	zassert_true(len >= 0, "bm_zms_calc_free_space failed: %d", len);
 	zassert_false(cycle_changed, "fs->sector_cycle changed during bm_zms_calc_free_space()");
 }
+
+/* Cuts the power at the write of the sector 1 empty ATE. */
+static int header_cut_write(const struct bm_storage *storage, uint32_t dest, const void *src,
+			    uint32_t len, void *ctx)
+{
+	if (dest == (2 * TEST_SECTOR_SIZE - sizeof(struct zms_ate))) {
+		writes_left = 0;
+	}
+	return power_cut_write(storage, dest, src, len, ctx);
+}
+
+/*
+ * Test that mount opens the write sector again if a power cut stopped it from being
+ * opened. Otherwise new entries are written with an invalid cycle and cannot be read.
+ */
+ZTEST_F(bm_zms, test_zms_power_cut_opening_sector)
+{
+	int err;
+	ssize_t len;
+	uint32_t data = 0;
+
+#if defined(CONFIG_BOARD_NATIVE_SIM)
+	/* Storage of a new device. bm_zms_clear() leaves sector 1 already opened. */
+	memset(mem, 0xFF, sizeof(mem));
+#else
+	ztest_test_skip();
+#endif
+
+	real_api = fixture->config.storage_api;
+	power_cut_api = *real_api;
+	power_cut_api.write = header_cut_write;
+	fixture->config.storage_api = &power_cut_api;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount failed: %d", err);
+
+	/* Fill sector 0 until bm_zms moves to sector 1, where the power cut happens. */
+	while ((fixture->fs.ate_wra >> ADDR_SECT_SHIFT) == 0) {
+		bm_zms_write(&fixture->fs, TEST_DATA_ID, &data, sizeof(data));
+		wait_for_write();
+		data++;
+	}
+
+	/* Reboot, with no more power cuts. */
+	writes_left = -1;
+	power_cut_api.write = power_cut_write;
+	memset(&fixture->fs, 0, sizeof(fixture->fs));
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount after reboot failed: %d", err);
+	data = 1234;
+	len = bm_zms_write(&fixture->fs, TEST_DATA_ID + 1, &data, sizeof(data));
+	wait_for_write();
+	zassert_equal(len, sizeof(data), "bm_zms_write failed: %zd", len);
+
+	data = 0;
+	len = bm_zms_read(&fixture->fs, TEST_DATA_ID + 1, &data, sizeof(data));
+	zassert_equal(len, sizeof(data), "bm_zms_read failed: %zd", len);
+	zassert_equal(data, 1234, "read %u", data);
+}

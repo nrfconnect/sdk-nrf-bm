@@ -1762,9 +1762,19 @@ static int zms_init(void)
 			rc = -ENOEXEC;
 			goto end;
 		}
-		/* TODO: add a recovery mechanism here if the BM_ZMS magic number exist but all
-		 * sectors are closed
-		 */
+
+		if ((i < fs->sector_count) && !zms_empty_ate_valid(fs, &empty_ate)) {
+			/* Recovery mechanism if power was lost while opening the sector.
+			 * Try opening it again.
+			 */
+			cur_op.step = ZMS_OP_INIT_ALL_OPEN_ADD_EMPTY_ATE;
+			rc = zms_flash_erase_sector(fs, addr);
+			if (rc) {
+				goto end;
+			}
+			cur_op.init.addr = addr;
+			return zms_add_empty_ate(fs, addr);
+		}
 
 		if (i == fs->sector_count) {
 			/* none of the sectors were closed, which means that the first

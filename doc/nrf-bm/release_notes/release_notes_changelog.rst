@@ -129,6 +129,7 @@ Filesystem
     * An issue with initialization where entry data could be read as an allocation table entry, which could result in reading incorrect values.
     * An issue where the :c:func:`bm_zms_calc_free_space` and the :c:func:`bm_zms_active_sector_free_space` functions returned incorrect sizes for the remaining free space.
     * An issue where calling the :c:func:`bm_zms_calc_free_space` function during a write operation could result in the loss of the write.
+    * An issue with initialization where a power loss while opening a new sector could make new entries unreadable.
 
 Memfault
 --------
