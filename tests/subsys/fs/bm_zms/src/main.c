@@ -1228,3 +1228,78 @@ ZTEST_F(bm_zms, test_zms_power_cut_opening_sector)
 	zassert_equal(len, sizeof(data), "bm_zms_read failed: %zd", len);
 	zassert_equal(data, 1234, "read %u", data);
 }
+
+/*
+ * Test that deleted entries stay deleted after the 8-bit sector cycle wraps.
+ * Closing a sector must fill all unused ATE slots with junk, otherwise old ATEs in
+ * the gap become valid again when the sector cycle returns to their value.
+ */
+ZTEST_F(bm_zms, test_zms_close_gap_deleted_entries)
+{
+#if defined(CONFIG_BOARD_NATIVE_SIM)
+	const uint32_t first_id = 1000;
+	const uint32_t count = 50;
+	/* Sector 0 is reused once per round, so its cycle returns after 256 rounds. */
+	const uint32_t cycle_rounds = 256;
+	const uint32_t max_writes = 10000;
+	uint8_t big[250];
+	uint32_t value;
+	uint32_t writes = 0;
+	uint32_t rounds = 0;
+	uint64_t prev_sector;
+	ssize_t len;
+	int err;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	for (uint32_t id = first_id; id < first_id + count; id++) {
+		value = id;
+		len = bm_zms_write(&fixture->fs, id, &value, sizeof(value));
+		wait_for_write();
+		zassert_equal(len, sizeof(value), "bm_zms_write failed");
+	}
+
+	for (uint32_t id = first_id; id < first_id + count; id++) {
+		err = bm_zms_delete(&fixture->fs, id);
+		wait_for_write();
+		zassert_ok(err, "bm_zms_delete call failure");
+	}
+
+	/* Large writes close each sector with a gap, until sector 0 has its cycle again. */
+	memset(big, 0x42, sizeof(big));
+	prev_sector = fixture->fs.ate_wra >> ADDR_SECT_SHIFT;
+
+	while (rounds < cycle_rounds) {
+		zassert_true(writes++ < max_writes, "sector 0 was not reused %u times",
+			     cycle_rounds);
+
+		len = bm_zms_write(&fixture->fs, 1, big, sizeof(big));
+		wait_for_write();
+		zassert_equal(len, sizeof(big), "bm_zms_write failed");
+
+		if (((fixture->fs.ate_wra >> ADDR_SECT_SHIFT) == 0) && (prev_sector != 0)) {
+			rounds++;
+		}
+		prev_sector = fixture->fs.ate_wra >> ADDR_SECT_SHIFT;
+	}
+
+	/* Reboot, so mount recovers the newest entries from flash. */
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	for (uint32_t id = first_id; id < first_id + count; id++) {
+		len = bm_zms_read(&fixture->fs, id, &value, sizeof(value));
+		zassert_equal(len, -ENOENT, "deleted id %u is readable again", id);
+	}
+
+	/* The live entry must be intact. */
+	len = bm_zms_read(&fixture->fs, 1, big, sizeof(big));
+	zassert_equal(len, sizeof(big), "bm_zms_read unexpected failure");
+#else
+	/* About 3000 writes would wear the RRAM. */
+	ztest_test_skip();
+#endif
+}

@@ -285,6 +285,7 @@ static inline bool is_end_of_ate_write_step(zms_op_t *p_op)
 {
 	if ((p_op->step == ZMS_OP_WRITE_DONE) ||
 	    (p_op->step == ZMS_OP_INIT_DONE) ||
+	    (p_op->step == ZMS_OP_WRITE_CLOSE_SECTOR_GARBAGE) ||
 	    (p_op->step == ZMS_OP_WRITE_CLOSE_SECTOR_ATE) ||
 	    (p_op->step == ZMS_OP_WRITE_CLOSE_SECTOR_DONE) ||
 	    (p_op->gc.step == ZMS_OP_WRITE_GC_EXECUTE) ||
@@ -513,7 +514,7 @@ static void zms_next_state_write_execute(void)
 
 static void zms_next_state_write_close_sector_garbage(void)
 {
-	zms_next_state_common(ZMS_OP_WRITE_CLOSE_SECTOR_ATE, ZMS_OP_WRITE_DONE);
+	zms_next_state_common(ZMS_OP_WRITE_CLOSE_SECTOR_GARBAGE, ZMS_OP_WRITE_DONE);
 }
 
 static void zms_next_state_write_close_sector_ate(void)
@@ -1233,7 +1234,7 @@ static int zms_sector_close(struct bm_zms_fs *fs)
 		 */
 		memset(&cur_op.ate_entry, fs->nvm_info->erase_value,
 		       sizeof(struct zms_ate));
-		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra > fs->data_wra)) {
+		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra >= fs->data_wra)) {
 			cur_op.len = sizeof(struct zms_ate);
 			cur_op.addr = fs->ate_wra;
 			return zms_flash_ate_wrt(fs);
@@ -2120,7 +2121,7 @@ static void zms_verify_space(zms_op_t *op)
 		}
 		op->gc.gc_count = 0;
 	} else {
-		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra > fs->data_wra)) {
+		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra >= fs->data_wra)) {
 			op->step = ZMS_OP_WRITE_CLOSE_SECTOR_GARBAGE;
 		} else {
 			op->step = ZMS_OP_WRITE_CLOSE_SECTOR_ATE;
