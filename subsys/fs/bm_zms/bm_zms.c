@@ -1575,16 +1575,17 @@ static int zms_gc(struct bm_zms_fs *fs)
 			 */
 			if (wlk_prev_addr == cur_op.gc.gc_prev_addr) {
 				/* copy needed */
-				LOG_DBG("Moving %d, len %d gc_prev_addr %llx from %x to data_wra "
-					"%llx ate_wra %llx",
-					cur_op.ate_entry.id, cur_op.ate_entry.len,
-					cur_op.gc.gc_prev_addr, cur_op.ate_entry.offset,
-					fs->data_wra, fs->ate_wra);
-
 				if (cur_op.ate_entry.len > ZMS_DATA_IN_ATE_SIZE) {
 					/* Copy Data only when len > 8
 					 * Otherwise, Data is already inside ATE
 					 */
+
+					LOG_DBG("Moving %d, len %d gc_prev_addr %llx from %x "
+						"to data_wra %llx ate_wra %llx",
+						cur_op.ate_entry.id, cur_op.ate_entry.len,
+						cur_op.gc.gc_prev_addr, cur_op.ate_entry.offset,
+						fs->data_wra, fs->ate_wra);
+
 					data_addr = (cur_op.gc.gc_prev_addr & ADDR_SECT_MASK);
 					data_addr += cur_op.ate_entry.offset;
 					cur_op.ate_entry.offset =
@@ -1593,6 +1594,11 @@ static int zms_gc(struct bm_zms_fs *fs)
 					cur_op.gc.blk_mv_len = cur_op.ate_entry.len;
 
 					return zms_flash_block_move(fs);
+				} else {
+					LOG_DBG("Moving %d, len %d gc_prev_addr %llx "
+						"to ate_wra %llx",
+						cur_op.ate_entry.id, cur_op.ate_entry.len,
+						cur_op.gc.gc_prev_addr, fs->ate_wra);
 				}
 				cur_op.gc.step = ZMS_OP_WRITE_GC_ATE_COPY;
 				goto ate_copy;
