@@ -926,3 +926,61 @@ ZTEST_F(bm_zms, test_zms_gc_power_cut)
 		zassert_mem_equal(wr_buf, rd_buf, sizeof(rd_buf), "ID %d changed", id);
 	}
 }
+
+/*
+ * zms_recover_last_ate() scans allocation table slots downwards from the end
+ * of a sector. As it finds external-data ATEs, their offset and aligned data
+ * length establish the lower bound of that scan: slots below this boundary
+ * belong to the data area and must not be interpreted as ATEs.
+ *
+ * An inline-data ATE following an external-data ATE must preserve that lower
+ * bound. This test creates that sequence, embeds a CRC-valid ATE-shaped
+ * pattern in the payload, and verifies that recovery does not scan far enough
+ * to let the payload alter the recovered data write address.
+ */
+ZTEST_F(bm_zms, test_zms_mount_fake_ate)
+{
+	struct zms_ate fake_ate;
+	uint8_t data[64];
+	uint32_t inline_data = 0;
+	int err;
+	ssize_t len;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount failed: %d", err);
+
+	/* Fill the data record with erased bytes, then embed a valid-looking ATE. */
+	memset(data, fixture->fs.nvm_info->erase_value, sizeof(data));
+	memset(&fake_ate, 0, sizeof(fake_ate));
+	fake_ate.cycle_cnt = fixture->fs.sector_cycle;
+	fake_ate.len = 256;
+	fake_ate.id = 0x01000100;
+	fake_ate.offset = UINT32_MAX;
+	fake_ate.crc8 = crc8_ccitt(0xff,
+				   (uint8_t *)&fake_ate + SIZEOF_FIELD(struct zms_ate, crc8),
+				   sizeof(fake_ate) - SIZEOF_FIELD(struct zms_ate, crc8));
+	memcpy(data + sizeof(fake_ate), &fake_ate, sizeof(fake_ate));
+
+	len = bm_zms_write(&fixture->fs, TEST_DATA_ID, data, sizeof(data));
+	wait_for_write();
+	zassert_equal(len, sizeof(data), "bm_zms_write failed: %zd", len);
+
+	/*
+	 * The newer inline-data ATE is visited after the external-data ATE during
+	 * the downward scan. It verifies that this inline ATE preserves the data
+	 * boundary established by the external-data ATE.
+	 */
+	len = bm_zms_write(&fixture->fs, TEST_DATA_ID + 1, &inline_data, sizeof(inline_data));
+	wait_for_write();
+	zassert_equal(len, sizeof(inline_data), "bm_zms_write of inline data failed: %zd", len);
+
+	/* Simulate a reboot so recovery, rather than the live cursors, is used. */
+	memset(&fixture->fs, 0, sizeof(fixture->fs));
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount after reboot failed: %d", err);
+	zassert_equal(fixture->fs.data_wra, sizeof(data),
+		      "data payload was mistaken for an ATE: data_wra=%llx",
+		      fixture->fs.data_wra);
+}
