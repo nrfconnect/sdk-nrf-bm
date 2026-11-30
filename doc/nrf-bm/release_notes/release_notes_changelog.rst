@@ -130,6 +130,9 @@ Filesystem
     * An issue where the :c:func:`bm_zms_calc_free_space` and the :c:func:`bm_zms_active_sector_free_space` functions returned incorrect sizes for the remaining free space.
     * An issue where calling the :c:func:`bm_zms_calc_free_space` function during a write operation could result in the loss of the write.
     * An issue with initialization where a power loss while opening a new sector could make new entries unreadable.
+    * An issue where closing a sector filled only one unused allocation table entry (ATE) slot with junk data.
+      Old ATEs in the remaining unused slots could become valid again when the sector cycle counter wrapped, which made deleted or overwritten entries readable again.
+      The sector close now fills all unused ATE slots.
 
 Memfault
 --------
