@@ -136,6 +136,7 @@ Filesystem
     * An issue where the :c:func:`bm_zms_clear` function did not erase the sectors.
       After repeated clears, the sector cycle counter wrapped and cleared entries became readable again.
       The function now erases all sectors.
+    * An issue where a write queued right after the :c:func:`bm_zms_clear` function call reported success but was lost.
 
 Memfault
 --------
