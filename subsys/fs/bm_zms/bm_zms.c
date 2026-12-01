@@ -868,8 +868,14 @@ static int zms_flash_erase_sector(struct bm_zms_fs *fs, uint64_t addr)
 	bool ebw_required = fs->nvm_info->is_erase_before_write;
 
 	if (!ebw_required) {
-		/* Do nothing for devices that do not have erase capability */
-		return 0;
+		if (cur_op.op_code != ZMS_OP_CLEAR) {
+			/* Do nothing for devices that do not have erase capability */
+			return 0;
+		}
+		/* Clear erases the whole sector */
+		addr &= ADDR_SECT_MASK;
+		offset = zms_addr_to_offset(fs, addr);
+		return bm_storage_erase(&fs->zms_bm_storage, offset, fs->sector_size, &cur_op);
 	}
 
 	/* Currently the devices that need explicit erase are not supported. */
@@ -1637,21 +1643,24 @@ gc_done:
 
 int bm_zms_clear_execute(void)
 {
-	int rc = 0;
 	struct bm_zms_fs *fs = cur_op.fs;
 	uint64_t addr;
 
 	if (cur_op.step == ZMS_OP_CLEAR_START) {
+		cur_op.clear_sector = 0U;
 		cur_op.step = ZMS_OP_CLEAR_EXECUTE;
 	}
 
+	/* Start address of the sector being cleared */
+	addr = (uint64_t)cur_op.clear_sector << ADDR_SECT_SHIFT;
+
 	if (cur_op.step == ZMS_OP_CLEAR_EXECUTE) {
-		addr = (uint64_t)cur_op.clear_sector << ADDR_SECT_SHIFT;
+		cur_op.step = ZMS_OP_CLEAR_ADD_EMPTY_ATE;
+		return zms_flash_erase_sector(fs, addr);
+	}
+
+	if (cur_op.step == ZMS_OP_CLEAR_ADD_EMPTY_ATE) {
 		cur_op.clear_sector++;
-		rc = zms_flash_erase_sector(fs, addr);
-		if (rc) {
-			return 0;
-		}
 		return zms_add_empty_ate(fs, addr);
 	}
 
@@ -1678,8 +1687,6 @@ int bm_zms_clear(struct bm_zms_fs *fs)
 	cur_clear_op.fs = fs;
 	cur_clear_op.op_code = ZMS_OP_CLEAR;
 	cur_clear_op.step = ZMS_OP_CLEAR_START;
-	cur_clear_op.clear_sector = 0U;
-	cur_clear_op.addr = 0U;
 
 	rc = ring_buf_put(&zms_fifo, (uint8_t *)&cur_clear_op, sizeof(zms_op_t));
 	irq_unlock(key);

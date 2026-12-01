@@ -133,6 +133,9 @@ Filesystem
     * An issue where closing a sector filled only one unused allocation table entry (ATE) slot with junk data.
       Old ATEs in the remaining unused slots could become valid again when the sector cycle counter wrapped, which made deleted or overwritten entries readable again.
       The sector close now fills all unused ATE slots.
+    * An issue where the :c:func:`bm_zms_clear` function did not erase the sectors.
+      After repeated clears, the sector cycle counter wrapped and cleared entries became readable again.
+      The function now erases all sectors.
 
 Memfault
 --------
