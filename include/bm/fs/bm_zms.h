@@ -289,6 +289,7 @@ ssize_t bm_zms_get_data_length(struct bm_zms_fs *fs, uint32_t id);
  * @retval Number of free bytes (>= 0) on success.
  * @retval -EFAULT if @p fs is NULL.
  * @retval -EACCES if BM_ZMS is still not initialized.
+ * @retval -EBUSY if a write or delete operation is in progress.
  * @retval -EIO if there is a memory read/write error.
  */
 ssize_t bm_zms_calc_free_space(struct bm_zms_fs *fs);
