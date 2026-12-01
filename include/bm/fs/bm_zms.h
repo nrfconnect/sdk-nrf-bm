@@ -298,7 +298,9 @@ ssize_t bm_zms_calc_free_space(struct bm_zms_fs *fs);
  *
  * @param fs Pointer to the file system.
  *
- * @retval Number of free bytes (>= 0) in the current active sector.
+ * @retval Number of free bytes (>= 0) in the current active sector. On success, it will be equal
+ *         to the number of bytes that can be written without automatically advancing to the
+ *         next sector.
  * @retval -EFAULT if @p fs is NULL.
  * @retval -EACCES if BM_ZMS is still not initialized.
  */
