@@ -1693,6 +1693,10 @@ int bm_zms_clear(struct bm_zms_fs *fs)
 	cur_clear_op.step = ZMS_OP_CLEAR_START;
 
 	rc = ring_buf_put(&zms_fifo, (uint8_t *)&cur_clear_op, sizeof(zms_op_t));
+	if (rc == sizeof(zms_op_t)) {
+		/* Reject new operations until re-mount */
+		fs->init_flags.initialized = false;
+	}
 	irq_unlock(key);
 	if (rc != sizeof(zms_op_t)) {
 		return -ENOMEM;

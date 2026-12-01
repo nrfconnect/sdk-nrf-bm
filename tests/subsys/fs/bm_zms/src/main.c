@@ -1341,3 +1341,25 @@ ZTEST_F(bm_zms, test_zms_clear_cycle_wrap)
 	ztest_test_skip();
 #endif
 }
+
+/*
+ * Test that a write is rejected while a clear is queued.
+ */
+ZTEST_F(bm_zms, test_zms_write_after_clear)
+{
+	uint32_t value = 0x12345678;
+	ssize_t len;
+	int err;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	err = bm_zms_clear(&fixture->fs);
+	zassert_ok(err, "bm_zms_clear call failure");
+
+	len = bm_zms_write(&fixture->fs, 1, &value, sizeof(value));
+	zassert_equal(len, -EACCES, "bm_zms_write accepted during clear, returned %d", len);
+
+	wait_for_clear();
+}
