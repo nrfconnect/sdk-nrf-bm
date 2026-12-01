@@ -1303,3 +1303,41 @@ ZTEST_F(bm_zms, test_zms_close_gap_deleted_entries)
 	ztest_test_skip();
 #endif
 }
+
+/*
+ * Test that an entry stays gone after the sector cycle wraps from repeated clears.
+ */
+ZTEST_F(bm_zms, test_zms_clear_cycle_wrap)
+{
+#if defined(CONFIG_BOARD_NATIVE_SIM)
+	const uint32_t id = 7;
+	const uint32_t clears = 256;
+	uint32_t value = 0xA5A5A5A5;
+	ssize_t len;
+	int err;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	len = bm_zms_write(&fixture->fs, id, &value, sizeof(value));
+	wait_for_write();
+	zassert_equal(len, sizeof(value), "bm_zms_write failed");
+
+	for (uint32_t i = 0; i < clears; i++) {
+		err = bm_zms_clear(&fixture->fs);
+		wait_for_clear();
+		zassert_ok(err, "bm_zms_clear call failure");
+
+		err = bm_zms_mount(&fixture->fs, &fixture->config);
+		wait_for_mount();
+		zassert_ok(err, "bm_zms_mount call failure");
+
+		len = bm_zms_read(&fixture->fs, id, &value, sizeof(value));
+		zassert_equal(len, -ENOENT, "id %u is readable after clear %u", id, i + 1);
+	}
+#else
+	/* 256 clears would wear the RRAM. */
+	ztest_test_skip();
+#endif
+}
