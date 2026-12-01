@@ -984,3 +984,186 @@ ZTEST_F(bm_zms, test_zms_mount_fake_ate)
 		      "data payload was mistaken for an ATE: data_wra=%llx",
 		      fixture->fs.data_wra);
 }
+
+/*
+ * Test bm_zms_active_sector_free_space() and bm_zms_calc_free_space().
+ */
+ZTEST_F(bm_zms, test_bm_zms_free_space)
+{
+	size_t max_space_in_sector;
+	size_t free_space_sector;
+	size_t free_space_total;
+	size_t write_len;
+	ssize_t len;
+	uint32_t id;
+	int err;
+	char write_buf[TEST_SECTOR_SIZE + 1];
+
+	fixture->config.sector_count = 2;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_equal(err, 0, "bm_zms_mount call failure: %d", err);
+
+	max_space_in_sector = fixture->fs.sector_size - fixture->fs.ate_size * 5;
+
+	free_space_sector = max_space_in_sector;
+	zassert_equal(free_space_sector, bm_zms_active_sector_free_space(&fixture->fs),
+		      "unexpected free space in empty sector");
+	free_space_total = max_space_in_sector;
+	zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+		      "unexpected free space in empty filesystem");
+
+	id = 0;
+
+	len = bm_zms_write(&fixture->fs, id, write_buf, max_space_in_sector + 1);
+	zassert_equal(len, -EINVAL, "bm_zms_write unexpected failure: %zd", len);
+
+	do {
+		write_len = free_space_total;
+		len = bm_zms_write(&fixture->fs, id, write_buf, write_len);
+		zassert_equal(len, write_len, "bm_zms_write failed: %zd", len);
+		wait_for_write();
+		zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+			      "expected sector to appear full");
+		zassert_equal(0, bm_zms_calc_free_space(&fixture->fs),
+			      "expected filesystem to appear full");
+
+		err = bm_zms_delete(&fixture->fs, id);
+		zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+		wait_for_write();
+		zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+			      "expected sector to appear full");
+		zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+			      "unexpected total free space");
+
+		write_len -= fixture->fs.ate_size;
+		while (write_len > ZMS_DATA_IN_ATE_SIZE) {
+			len = bm_zms_write(&fixture->fs, id, write_buf, write_len);
+			zassert_equal(len, write_len, "bm_zms_write failed: %zd (write_len %zu)",
+				      len, write_len);
+			wait_for_write();
+			zassert_equal(ZMS_DATA_IN_ATE_SIZE,
+				      bm_zms_active_sector_free_space(&fixture->fs),
+				      "unexpected free space in active sector");
+			zassert_equal(ZMS_DATA_IN_ATE_SIZE, bm_zms_calc_free_space(&fixture->fs),
+				      "unexpected total free space");
+
+			len = bm_zms_write(&fixture->fs, id + 1, write_buf, ZMS_DATA_IN_ATE_SIZE);
+			zassert_equal(len, ZMS_DATA_IN_ATE_SIZE, "bm_zms_write failed: %zd", len);
+			wait_for_write();
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+			      "expected sector to appear full");
+			zassert_equal(0, bm_zms_calc_free_space(&fixture->fs),
+				      "expected filesystem to appear full");
+
+			err = bm_zms_delete(&fixture->fs, id + 1);
+			zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+			wait_for_write();
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+				      "expected sector to appear full");
+			zassert_equal(ZMS_DATA_IN_ATE_SIZE, bm_zms_calc_free_space(&fixture->fs),
+				      "unexpected total free space");
+
+			err = bm_zms_delete(&fixture->fs, id);
+			zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+			wait_for_write();
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+				      "expected sector to appear full");
+			zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+				      "unexpected total free space");
+
+			if (write_len <= (fixture->fs.nvm_info->wear_unit + ZMS_DATA_IN_ATE_SIZE)) {
+				break;
+			}
+			write_len -= fixture->fs.nvm_info->wear_unit;
+
+			if (write_len <
+			    (free_space_total - fixture->fs.ate_size - ZMS_DATA_IN_ATE_SIZE)) {
+				break;
+			}
+		}
+
+		len = bm_zms_write(&fixture->fs, id, write_buf, 1);
+		zassert_equal(len, 1, "bm_zms_write failed: %zd", len);
+		wait_for_write();
+		id++;
+
+		free_space_sector -= fixture->fs.ate_size;
+		zassert_equal(free_space_sector, bm_zms_active_sector_free_space(&fixture->fs),
+			      "unexpected free space in active sector");
+		free_space_total = free_space_sector;
+		zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+			      "unexpected total free space");
+	} while (free_space_total > 0);
+
+	for (uint32_t delete_id = 0; delete_id < id; delete_id++) {
+		err = bm_zms_delete(&fixture->fs, delete_id);
+		zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+		wait_for_write();
+
+		free_space_total += fixture->fs.ate_size;
+		zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+			      "unexpected total free space");
+
+		if (free_space_sector == 0) {
+			free_space_sector = free_space_total;
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+				      "unexpected free space in active sector");
+		} else {
+			free_space_sector -= fixture->fs.ate_size;
+			zassert_equal(free_space_sector,
+				      bm_zms_active_sector_free_space(&fixture->fs),
+				      "unexpected free space in active sector");
+		}
+	}
+	zassert_equal(free_space_total, max_space_in_sector, "expected file system to be empty");
+}
+
+static struct bm_zms_fs *cycle_fs;
+static uint8_t cycle_expected;
+static bool cycle_changed;
+
+static int cycle_check_read(const struct bm_storage *storage, uint32_t src, void *dest,
+			    uint32_t len)
+{
+	if (cycle_fs && (cycle_fs->sector_cycle != cycle_expected)) {
+		cycle_changed = true;
+	}
+	return real_api->read(storage, src, dest, len);
+}
+
+/*
+ * Test that bm_zms_calc_free_space() does not change fs->sector_cycle while it runs.
+ * A write step can run in an interrupt during the call, and it builds its ATE with
+ * fs->sector_cycle.
+ */
+ZTEST_F(bm_zms, test_zms_calc_free_space_keeps_cycle)
+{
+	int err;
+	ssize_t len;
+	uint32_t data = 1;
+
+	real_api = fixture->config.storage_api;
+	power_cut_api = *real_api;
+	power_cut_api.read = cycle_check_read;
+	fixture->config.storage_api = &power_cut_api;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_true(err == 0, "bm_zms_mount call failure");
+
+	len = bm_zms_write(&fixture->fs, 1, &data, sizeof(data));
+	wait_for_write();
+	zassert_equal(len, sizeof(data), "bm_zms_write failed");
+
+	/* Each storage read during the call checks fs->sector_cycle. */
+	cycle_expected = fixture->fs.sector_cycle;
+	cycle_changed = false;
+	cycle_fs = &fixture->fs;
+	len = bm_zms_calc_free_space(&fixture->fs);
+	cycle_fs = NULL;
+
+	zassert_true(len >= 0, "bm_zms_calc_free_space failed: %d", len);
+	zassert_false(cycle_changed, "fs->sector_cycle changed during bm_zms_calc_free_space()");
+}
