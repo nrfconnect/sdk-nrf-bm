@@ -405,7 +405,11 @@ No changes since the latest nRF Connect SDK Bare Metal release.
 Documentation
 =============
 
-* Updated the memory layout diagram generation script to parse RRAM and SRAM sizes directly from devicetree instead of hardcoded per-SoC values.
+* Updated:
+
+  * The device software maturity in :ref:`bm_software_maturity` for the nRF54LS05A, nRF54LS05B, and nRF54LV10A SoCs from Experimental to Supported.
+    The nRF54LC10A SoC remains Experimental.
+  * The memory layout diagram generation script to parse RRAM and SRAM sizes directly from devicetree instead of hardcoded per-SoC values.
 
 * Added:
 
