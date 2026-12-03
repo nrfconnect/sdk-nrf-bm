@@ -36,6 +36,7 @@ static void zms_event_handler(struct bm_storage_evt *evt);
 static int zms_init(void);
 static int zms_flash_al_wrt(struct bm_zms_fs *fs);
 static int zms_write_execute(void);
+static inline size_t zms_round_down_write_block_size(struct bm_zms_fs *fs, size_t len);
 static inline size_t zms_al_size(struct bm_zms_fs *fs, size_t len);
 static int zms_flash_block_move(struct bm_zms_fs *fs);
 static void zms_verify_space(zms_op_t *op);
@@ -165,7 +166,8 @@ static void queue_process(void)
 				/* If we are still moving data, a previous block write succeeded .
 				 * Increase the data write address by the size of the block.
 				 */
-				cur_op.fs->data_wra += zms_al_size(cur_op.fs, ZMS_BLOCK_SIZE);
+				cur_op.fs->data_wra +=
+					zms_round_down_write_block_size(cur_op.fs, ZMS_BLOCK_SIZE);
 				/* If we are in the garbage collection step, we need to move the
 				 * block.
 				 */
@@ -1581,9 +1583,11 @@ ate_copy:
 	if (cur_op.gc.step == ZMS_OP_WRITE_GC_ATE_COPY) {
 		/* data write (if needed) succeeded, increment data_wra */
 		if (cur_op.ate_entry.len > ZMS_DATA_IN_ATE_SIZE) {
-			fs->data_wra += (cur_op.ate_entry.len % ZMS_BLOCK_SIZE) ?
-				zms_al_size(fs, cur_op.ate_entry.len % ZMS_BLOCK_SIZE) :
-				ZMS_BLOCK_SIZE;
+			size_t block_size = zms_round_down_write_block_size(fs, ZMS_BLOCK_SIZE);
+
+			fs->data_wra += zms_al_size(fs, (cur_op.ate_entry.len % block_size) ?
+							(cur_op.ate_entry.len % block_size) :
+							block_size);
 		}
 		cur_op.ate_entry.cycle_cnt = cur_op.gc.previous_cycle;
 		zms_ate_crc8_update(&cur_op.ate_entry);
