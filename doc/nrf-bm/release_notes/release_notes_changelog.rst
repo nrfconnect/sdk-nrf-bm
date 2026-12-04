@@ -120,7 +120,23 @@ Filesystem
 
 * :ref:`lib_bm_zms`:
 
-  * Fixed an issue where a failing operation result would not be cleared before processing the next operation.
+  * Fixed:
+
+    * An issue where a failing operation result would not be cleared before processing the next operation.
+    * An issue where a write operation after garbage collection could write the data with incorrect length.
+    * An issue with how the data write pointer was moved during the garbage collection step, which could result in loss of entries.
+    * An issue with initialization where the device could get stuck in the garbage collection step.
+    * An issue with initialization where entry data could be read as an allocation table entry, which could result in reading incorrect values.
+    * An issue where the :c:func:`bm_zms_calc_free_space` and the :c:func:`bm_zms_active_sector_free_space` functions returned incorrect sizes for the remaining free space.
+    * An issue where calling the :c:func:`bm_zms_calc_free_space` function during a write operation could result in the loss of the write.
+    * An issue with initialization where a power loss while opening a new sector could make new entries unreadable.
+    * An issue where closing a sector filled only one unused allocation table entry (ATE) slot with junk data.
+      Old ATEs in the remaining unused slots could become valid again when the sector cycle counter wrapped, which made deleted or overwritten entries readable again.
+      The sector close now fills all unused ATE slots.
+    * An issue where the :c:func:`bm_zms_clear` function did not erase the sectors.
+      After repeated clears, the sector cycle counter wrapped and cleared entries became readable again.
+      The function now erases all sectors.
+    * An issue where a write queued right after the :c:func:`bm_zms_clear` function call reported success but was lost.
 
 Memfault
 --------

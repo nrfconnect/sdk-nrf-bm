@@ -150,7 +150,16 @@ static void queue_process(void)
 
 		switch (cur_op.op_code) {
 		case ZMS_OP_INIT:
-			result = zms_init();
+			if ((cur_op.gc.step == ZMS_OP_WRITE_GC_BLK_MOVE) &&
+			    (cur_op.gc.blk_mv_len)) {
+				/* Garbage collection is moving data. Previous block was written,
+				 * advance data write address and move to the next block.
+				 */
+				cur_op.fs->data_wra += zms_al_size(cur_op.fs, ZMS_BLOCK_SIZE);
+				result = zms_flash_block_move(cur_op.fs);
+			} else {
+				result = zms_init();
+			}
 			break;
 
 		case ZMS_OP_WRITE:
@@ -274,6 +283,7 @@ static inline bool is_end_of_ate_write_step(zms_op_t *p_op)
 {
 	if ((p_op->step == ZMS_OP_WRITE_DONE) ||
 	    (p_op->step == ZMS_OP_INIT_DONE) ||
+	    (p_op->step == ZMS_OP_WRITE_CLOSE_SECTOR_GARBAGE) ||
 	    (p_op->step == ZMS_OP_WRITE_CLOSE_SECTOR_ATE) ||
 	    (p_op->step == ZMS_OP_WRITE_CLOSE_SECTOR_DONE) ||
 	    (p_op->gc.step == ZMS_OP_WRITE_GC_EXECUTE) ||
@@ -502,7 +512,7 @@ static void zms_next_state_write_execute(void)
 
 static void zms_next_state_write_close_sector_garbage(void)
 {
-	zms_next_state_common(ZMS_OP_WRITE_CLOSE_SECTOR_ATE, ZMS_OP_WRITE_DONE);
+	zms_next_state_common(ZMS_OP_WRITE_CLOSE_SECTOR_GARBAGE, ZMS_OP_WRITE_DONE);
 }
 
 static void zms_next_state_write_close_sector_ate(void)
@@ -751,9 +761,6 @@ static int zms_flash_data_wrt(struct bm_zms_fs *fs)
 	if (cur_op.sub_step == ZMS_OP_WRITE_SUB_STEP_NONE) {
 		cur_op.sub_step = ZMS_OP_WRITE_SUB_STEP_DATA1;
 	}
-	if (cur_op.sub_step == ZMS_OP_WRITE_SUB_STEP_DATA1) {
-		cur_op.len = cur_op.data_len;
-	}
 	cur_op.addr = fs->data_wra;
 
 	return zms_flash_al_wrt(fs);
@@ -845,7 +852,6 @@ static int zms_flash_block_move(struct bm_zms_fs *fs)
 		cur_op.gc.blk_mv_len -= bytes_to_copy;
 		cur_op.gc.blk_mv_addr += bytes_to_copy;
 		cur_op.data = buf_gc;
-		cur_op.data_len = bytes_to_copy;
 		cur_op.len = bytes_to_copy;
 		return zms_flash_data_wrt(fs);
 	}
@@ -862,8 +868,14 @@ static int zms_flash_erase_sector(struct bm_zms_fs *fs, uint64_t addr)
 	bool ebw_required = fs->nvm_info->is_erase_before_write;
 
 	if (!ebw_required) {
-		/* Do nothing for devices that do not have erase capability */
-		return 0;
+		if (cur_op.op_code != ZMS_OP_CLEAR) {
+			/* Do nothing for devices that do not have erase capability */
+			return 0;
+		}
+		/* Clear erases the whole sector */
+		addr &= ADDR_SECT_MASK;
+		offset = zms_addr_to_offset(fs, addr);
+		return bm_storage_erase(&fs->zms_bm_storage, offset, fs->sector_size, &cur_op);
 	}
 
 	/* Currently the devices that need explicit erase are not supported. */
@@ -1076,6 +1088,9 @@ static int zms_flash_write_entry(struct bm_zms_fs *fs)
 
 	switch (cur_op.sub_step) {
 	case ZMS_OP_WRITE_SUB_STEP_DATA1:
+		cur_op.len = cur_op.data_len;
+		cur_op.addr = fs->data_wra;
+		return zms_flash_data_wrt(fs);
 	case ZMS_OP_WRITE_SUB_STEP_DATA2:
 		cur_op.addr = fs->data_wra;
 		return zms_flash_data_wrt(fs);
@@ -1118,9 +1133,12 @@ static int zms_recover_last_ate(struct bm_zms_fs *fs, uint64_t *addr, uint64_t *
 			return rc;
 		}
 		if (zms_ate_valid(fs, &end_ate)) {
-			/* found a valid ate, update data_end_addr and *addr */
-			data_end_addr &= ADDR_SECT_MASK;
+			/* Found a valid ATE.
+			 * Unconditionally update ATE write address.
+			 * Only update data end address for entry with data.
+			 */
 			if (end_ate.len > ZMS_DATA_IN_ATE_SIZE) {
+				data_end_addr &= ADDR_SECT_MASK;
 				data_end_addr += end_ate.offset + zms_al_size(fs, end_ate.len);
 				*data_wra = data_end_addr;
 			}
@@ -1220,7 +1238,7 @@ static int zms_sector_close(struct bm_zms_fs *fs)
 		 */
 		memset(&cur_op.ate_entry, fs->nvm_info->erase_value,
 		       sizeof(struct zms_ate));
-		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra > fs->data_wra)) {
+		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra >= fs->data_wra)) {
 			cur_op.len = sizeof(struct zms_ate);
 			cur_op.addr = fs->ate_wra;
 			return zms_flash_ate_wrt(fs);
@@ -1249,7 +1267,10 @@ static int zms_gc_prepare(struct bm_zms_fs *fs)
 {
 	int rc;
 
-	zms_sector_advance(fs, &fs->ate_wra);
+	/* At mount, ate_wra already points to the GC target sector. */
+	if (cur_op.step != ZMS_OP_INIT_GC_START) {
+		zms_sector_advance(fs, &fs->ate_wra);
+	}
 	rc = zms_get_sector_cycle(fs, fs->ate_wra, &fs->sector_cycle);
 	if (rc == -ENOENT) {
 		/* sector never used */
@@ -1552,16 +1573,17 @@ static int zms_gc(struct bm_zms_fs *fs)
 			 */
 			if (wlk_prev_addr == cur_op.gc.gc_prev_addr) {
 				/* copy needed */
-				LOG_DBG("Moving %d, len %d gc_prev_addr %llx from %x to data_wra "
-					"%llx ate_wra %llx",
-					cur_op.ate_entry.id, cur_op.ate_entry.len,
-					cur_op.gc.gc_prev_addr, cur_op.ate_entry.offset,
-					fs->data_wra, fs->ate_wra);
-
 				if (cur_op.ate_entry.len > ZMS_DATA_IN_ATE_SIZE) {
 					/* Copy Data only when len > 8
 					 * Otherwise, Data is already inside ATE
 					 */
+
+					LOG_DBG("Moving %d, len %d gc_prev_addr %llx from %x "
+						"to data_wra %llx ate_wra %llx",
+						cur_op.ate_entry.id, cur_op.ate_entry.len,
+						cur_op.gc.gc_prev_addr, cur_op.ate_entry.offset,
+						fs->data_wra, fs->ate_wra);
+
 					data_addr = (cur_op.gc.gc_prev_addr & ADDR_SECT_MASK);
 					data_addr += cur_op.ate_entry.offset;
 					cur_op.ate_entry.offset =
@@ -1570,6 +1592,11 @@ static int zms_gc(struct bm_zms_fs *fs)
 					cur_op.gc.blk_mv_len = cur_op.ate_entry.len;
 
 					return zms_flash_block_move(fs);
+				} else {
+					LOG_DBG("Moving %d, len %d gc_prev_addr %llx "
+						"to ate_wra %llx",
+						cur_op.ate_entry.id, cur_op.ate_entry.len,
+						cur_op.gc.gc_prev_addr, fs->ate_wra);
 				}
 				cur_op.gc.step = ZMS_OP_WRITE_GC_ATE_COPY;
 				goto ate_copy;
@@ -1582,7 +1609,9 @@ ate_copy:
 	if (cur_op.gc.step == ZMS_OP_WRITE_GC_ATE_COPY) {
 		/* data write (if needed) succeeded, increment data_wra */
 		if (cur_op.ate_entry.len > ZMS_DATA_IN_ATE_SIZE) {
-			fs->data_wra += zms_al_size(fs, cur_op.ate_entry.len);
+			fs->data_wra += (cur_op.ate_entry.len % ZMS_BLOCK_SIZE) ?
+				zms_al_size(fs, cur_op.ate_entry.len % ZMS_BLOCK_SIZE) :
+				ZMS_BLOCK_SIZE;
 		}
 		cur_op.ate_entry.cycle_cnt = cur_op.gc.previous_cycle;
 		zms_ate_crc8_update(&cur_op.ate_entry);
@@ -1620,21 +1649,24 @@ gc_done:
 
 int bm_zms_clear_execute(void)
 {
-	int rc = 0;
 	struct bm_zms_fs *fs = cur_op.fs;
 	uint64_t addr;
 
 	if (cur_op.step == ZMS_OP_CLEAR_START) {
+		cur_op.clear_sector = 0U;
 		cur_op.step = ZMS_OP_CLEAR_EXECUTE;
 	}
 
+	/* Start address of the sector being cleared */
+	addr = (uint64_t)cur_op.clear_sector << ADDR_SECT_SHIFT;
+
 	if (cur_op.step == ZMS_OP_CLEAR_EXECUTE) {
-		addr = (uint64_t)cur_op.clear_sector << ADDR_SECT_SHIFT;
+		cur_op.step = ZMS_OP_CLEAR_ADD_EMPTY_ATE;
+		return zms_flash_erase_sector(fs, addr);
+	}
+
+	if (cur_op.step == ZMS_OP_CLEAR_ADD_EMPTY_ATE) {
 		cur_op.clear_sector++;
-		rc = zms_flash_erase_sector(fs, addr);
-		if (rc) {
-			return 0;
-		}
 		return zms_add_empty_ate(fs, addr);
 	}
 
@@ -1661,10 +1693,12 @@ int bm_zms_clear(struct bm_zms_fs *fs)
 	cur_clear_op.fs = fs;
 	cur_clear_op.op_code = ZMS_OP_CLEAR;
 	cur_clear_op.step = ZMS_OP_CLEAR_START;
-	cur_clear_op.clear_sector = 0U;
-	cur_clear_op.addr = 0U;
 
 	rc = ring_buf_put(&zms_fifo, (uint8_t *)&cur_clear_op, sizeof(zms_op_t));
+	if (rc == sizeof(zms_op_t)) {
+		/* Reject new operations until re-mount */
+		fs->init_flags.initialized = false;
+	}
 	irq_unlock(key);
 	if (rc != sizeof(zms_op_t)) {
 		return -ENOMEM;
@@ -1746,9 +1780,19 @@ static int zms_init(void)
 			rc = -ENOEXEC;
 			goto end;
 		}
-		/* TODO: add a recovery mechanism here if the BM_ZMS magic number exist but all
-		 * sectors are closed
-		 */
+
+		if ((i < fs->sector_count) && !zms_empty_ate_valid(fs, &empty_ate)) {
+			/* Recovery mechanism if power was lost while opening the sector.
+			 * Try opening it again.
+			 */
+			cur_op.step = ZMS_OP_INIT_ALL_OPEN_ADD_EMPTY_ATE;
+			rc = zms_flash_erase_sector(fs, addr);
+			if (rc) {
+				goto end;
+			}
+			cur_op.init.addr = addr;
+			return zms_add_empty_ate(fs, addr);
+		}
 
 		if (i == fs->sector_count) {
 			/* none of the sectors were closed, which means that the first
@@ -1940,6 +1984,7 @@ static int zms_init(void)
 		if (rc) {
 			goto end;
 		}
+		cur_op.step = ZMS_OP_INIT_GC;
 		return zms_gc(fs);
 	}
 	if (cur_op.step == ZMS_OP_INIT_GC) {
@@ -2089,7 +2134,7 @@ static void zms_verify_space(zms_op_t *op)
 		}
 		op->gc.gc_count = 0;
 	} else {
-		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra > fs->data_wra)) {
+		if (SECTOR_OFFSET(fs->ate_wra) && (fs->ate_wra >= fs->data_wra)) {
 			op->step = ZMS_OP_WRITE_CLOSE_SECTOR_GARBAGE;
 		} else {
 			op->step = ZMS_OP_WRITE_CLOSE_SECTOR_ATE;
@@ -2347,10 +2392,43 @@ ssize_t bm_zms_get_data_length(struct bm_zms_fs *fs, uint32_t id)
 	return rc;
 }
 
+/* Helper to calculate free space in some actual or would-be sector.
+ *
+ * Parameter data_wra is the data write address offset within the sector.
+ * Parameter ate_wra is the ATE write address offset within the sector.
+ *
+ * Returns number of free bytes as a signed integer, to match the return type
+ * of bm_zms_calc_free_space() and bm_zms_active_sector_free_space().
+ */
+static ssize_t zms_free_space(struct bm_zms_fs *fs, uint32_t data_wra, uint32_t ate_wra)
+{
+	ssize_t free_space;
+
+	if (ate_wra < 2 * fs->ate_size) {
+		/* bm_zms_write() requires this space to be reserved for a delete ATE.
+		 * This means that the active sector will not accept any more data.
+		 */
+		return 0;
+	}
+
+	/* initial value: available space for data at the top of the sector. */
+	free_space = ate_wra - data_wra - fs->ate_size;
+
+	if (free_space < 0) {
+		/* Not enough room for an ATE. */
+		return 0;
+	}
+	if (free_space < ZMS_DATA_IN_ATE_SIZE) {
+		/* More data can be stored inside an ATE. */
+		return ZMS_DATA_IN_ATE_SIZE;
+	}
+
+	return free_space;
+}
+
 ssize_t bm_zms_calc_free_space(struct bm_zms_fs *fs)
 {
 	int rc;
-	int previous_sector_num = ZMS_INVALID_SECTOR_NUM;
 	int prev_found = 0;
 	int sec_closed;
 	struct zms_ate step_ate;
@@ -2358,13 +2436,13 @@ ssize_t bm_zms_calc_free_space(struct bm_zms_fs *fs)
 	struct zms_ate empty_ate;
 	struct zms_ate close_ate;
 	uint64_t step_addr;
-	uint64_t wlk_addr;
 	uint64_t step_prev_addr;
-	uint64_t wlk_prev_addr;
-	uint64_t data_wra = 0U;
+	uint64_t close_addr;
+	uint32_t remaining_sectors;
+	uint32_t data_wra;
+	uint32_t ate_wra;
 	uint8_t current_cycle;
 	ssize_t free_space = 0;
-	const uint32_t second_to_last_offset = (2 * fs->ate_size);
 
 	if (!fs) {
 		return -EFAULT;
@@ -2375,95 +2453,86 @@ ssize_t bm_zms_calc_free_space(struct bm_zms_fs *fs)
 		return -EACCES;
 	}
 
-	/*
-	 * There is always a closing ATE , an empty ATE, a GC_done ATE and a reserved ATE for
-	 * deletion in each sector.
-	 * And there is always one reserved Sector for garbage collection operations
-	 */
-	free_space = (fs->sector_count - 1) * (fs->sector_size - 4 * fs->ate_size);
+	if (atomic_get(&fs->ongoing_writes)) {
+		return -EBUSY;
+	}
 
 	step_addr = fs->ate_wra;
-
-	do {
-		step_prev_addr = step_addr;
-		rc = zms_prev_ate(fs, &step_addr, &step_ate);
-		if (rc) {
-			return rc;
-		}
-
-		/* When changing the sector let's get the new cycle counter */
-		rc = zms_get_cycle_on_sector_change(fs, step_prev_addr, previous_sector_num,
-						    &current_cycle);
-		if (rc) {
-			return rc;
-		}
-		previous_sector_num = SECTOR_NUM(step_prev_addr);
-
-		/* Invalid and deleted ATEs are free spaces.
-		 * Header ATEs are already retrieved from free space
-		 */
-		if (!zms_ate_valid_different_sector(fs, &step_ate, current_cycle) ||
-		    (step_ate.id == ZMS_HEAD_ID) || (step_ate.len == 0)) {
-			continue;
-		}
-
-		wlk_addr = step_addr;
-		/* Try to find if there is a previous valid ATE with same ID */
-		prev_found = zms_find_ate_with_id(fs, step_ate.id, wlk_addr, step_addr, &wlk_ate,
-						  &wlk_prev_addr);
-		if (prev_found < 0) {
-			return prev_found;
-		}
-
-		/* If no previous ATE is found, then this is a valid ATE that cannot be
-		 * Garbage Collected
-		 */
-		if (!prev_found || (wlk_prev_addr == step_prev_addr)) {
-			if (step_ate.len > ZMS_DATA_IN_ATE_SIZE) {
-				free_space -= zms_al_size(fs, step_ate.len);
-			}
-			free_space -= fs->ate_size;
-		}
-	} while (step_addr != fs->ate_wra);
-
-	/* we must keep the sector_cycle before we start looking into special cases */
 	current_cycle = fs->sector_cycle;
+	/* There is always one reserved sector for garbage collection */
+	remaining_sectors = fs->sector_count - 1;
 
-	/* Let's look now for special cases where some sectors have only ATEs with
-	 * small data size.
-	 */
+	while (1) {
+		/* Count entries in the current sector as if it were garbage-collected.
+		 * Initialize data_wra and ate_wra as they would be in an empty sector
+		 * (with bottom space reserved for empty ATE, close ATE, and GC_done ATE).
+		 */
+		data_wra = 0;
+		ate_wra = fs->sector_size - 4 * fs->ate_size;
 
-	for (int i = 0; i < fs->sector_count; i++) {
-		step_addr = zms_close_ate_addr(fs, ((uint64_t)i << ADDR_SECT_SHIFT));
+		for (close_addr = zms_close_ate_addr(fs, step_addr); step_addr < close_addr;
+		     step_addr += fs->ate_size) {
+			rc = zms_flash_ate_rd(fs, step_addr, &step_ate);
+			if (rc) {
+				return rc;
+			}
 
-		/* verify if the sector is closed */
+			/* Invalid and deleted ATEs are free spaces.
+			 * Header ATEs are already retrieved from free space
+			 */
+			if (!zms_ate_valid_different_sector(fs, &step_ate, current_cycle) ||
+			    (step_ate.id == ZMS_HEAD_ID) || (step_ate.len == 0)) {
+				continue;
+			}
+
+			/* Search for a more recent, valid ATE with the same ID */
+			prev_found = zms_find_ate_with_id(fs, step_ate.id, fs->ate_wra, step_addr,
+							  &wlk_ate, &step_prev_addr);
+			if (prev_found < 0) {
+				return prev_found;
+			}
+
+			if (!prev_found) {
+				/* this item would not have been garbage collected */
+				if (step_ate.len > ZMS_DATA_IN_ATE_SIZE) {
+					data_wra += zms_al_size(fs, step_ate.len);
+				}
+				ate_wra -= fs->ate_size;
+			}
+		}
+
+		/* Reached end of sector */
+		free_space += zms_free_space(fs, data_wra, ate_wra);
+
+		remaining_sectors--;
+		if (remaining_sectors == 0) {
+			/* explored all sectors */
+			return free_space;
+		}
+
+		/* Jump to previous sector */
+		if (SECTOR_NUM(step_addr) == 0U) {
+			step_addr += ((uint64_t)(fs->sector_count - 1) << ADDR_SECT_SHIFT);
+		} else {
+			step_addr -= (1ULL << ADDR_SECT_SHIFT);
+		}
+
+		/* Verify if the sector is closed */
 		sec_closed = zms_validate_closed_sector(fs, step_addr, &empty_ate, &close_ate);
 		if (sec_closed < 0) {
 			return sec_closed;
 		}
 
-		/* If the sector is closed and its offset is pointing to a position less than the
-		 * 3rd to last ATE position in a sector, it means that we need to leave the second
-		 * to last ATE empty.
+		/* If closed, then update step_addr to point to the last ATE in this sector.
+		 * Otherwise, this sector is empty and step_addr points to its close ATE.
 		 */
-		if ((sec_closed == 1) && (close_ate.offset <= second_to_last_offset)) {
-			free_space -= fs->ate_size;
-		} else if (!sec_closed) {
-			/* sector is open, let's recover the last ATE */
-			fs->sector_cycle = empty_ate.cycle_cnt;
-			rc = zms_recover_last_ate(fs, &step_addr, &data_wra);
-			if (rc) {
-				return rc;
-			}
-			if (SECTOR_OFFSET(step_addr) <= second_to_last_offset) {
-				free_space -= fs->ate_size;
-			}
+		if (sec_closed == 1) {
+			step_addr &= ADDR_SECT_MASK;
+			step_addr += close_ate.offset;
+			/* When changing the sector let's get the new cycle counter */
+			current_cycle = close_ate.cycle_cnt;
 		}
 	}
-	/* restore sector cycle */
-	fs->sector_cycle = current_cycle;
-
-	return free_space;
 }
 
 ssize_t bm_zms_active_sector_free_space(struct bm_zms_fs *fs)
@@ -2477,5 +2546,5 @@ ssize_t bm_zms_active_sector_free_space(struct bm_zms_fs *fs)
 		return -EACCES;
 	}
 
-	return fs->ate_wra - fs->data_wra - fs->ate_size;
+	return zms_free_space(fs, SECTOR_OFFSET(fs->data_wra), SECTOR_OFFSET(fs->ate_wra));
 }

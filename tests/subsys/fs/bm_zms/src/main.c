@@ -49,6 +49,15 @@ struct bm_zms_fixture {
 
 static bool nvm_is_full;
 static bool fs_is_init;
+static int mount_result;
+
+/* Storage API that fails every write after writes_left reaches 0,
+ * without changing the storage, like a power cut.
+ * A negative writes_left means no limit.
+ */
+static const struct bm_storage_api *real_api;
+static struct bm_storage_api power_cut_api;
+static int writes_left = -1;
 
 static void wait_for_write(void)
 {
@@ -71,6 +80,7 @@ static void wait_for_mount(void)
 		k_cpu_idle();
 	}
 #endif
+	zassert_true(mount_result == 0, "bm_zms_mount call failed, res %d", mount_result);
 }
 
 static void wait_for_clear(void)
@@ -88,12 +98,11 @@ void bm_zms_test_evt_handler(const struct bm_zms_evt *evt)
 {
 	switch (evt->evt_type) {
 	case BM_ZMS_EVT_MOUNT:
+		mount_result = evt->result;
 		fs_is_init = true;
 #if defined(CONFIG_BOARD_NATIVE_SIM)
 		k_sem_give(&mount_sem);
 #endif
-		zassert_true(evt->result == 0, "bm_zms_mount call failed, res %d",
-			     evt->result);
 		break;
 	case BM_ZMS_EVT_CLEAR:
 		fs_is_init = false;
@@ -151,6 +160,14 @@ static void before(void *data)
 static void after(void *data)
 {
 	struct bm_zms_fixture *fixture = (struct bm_zms_fixture *)data;
+
+	if (fixture->config.storage_api == &power_cut_api) {
+		writes_left = -1;
+		fixture->config.storage_api = real_api;
+		/* Clear also after a failed mount, so the next tests start from empty storage. */
+		fixture->fs.init_flags.initialized = true;
+		fs_is_init = true;
+	}
 
 	/* Clear BM_ZMS */
 	if (fs_is_init) {
@@ -737,4 +754,612 @@ ZTEST_F(bm_zms, test_bm_zms_write_prime)
 
 	zassert_mem_equal(wr_buf, rd_buf, sizeof(rd_buf),
 			  "RD buff should be equal to the WR buff");
+}
+
+/*
+ * Test that a write which triggers GC is stored with its full length.
+ */
+ZTEST_F(bm_zms, test_zms_gc_write_len)
+{
+	int err;
+	ssize_t len;
+	/* Above 8 bytes, so the data is not stored in the ATE and GC moves it in blocks. */
+	uint8_t wr_buf[104];
+	uint8_t rd_buf[104];
+	/* Written once, so GC must move it. */
+	const uint32_t moved_id = 1;
+	/* Rewritten until one of the writes triggers GC. */
+	const uint32_t rewrite_id = 2;
+
+	memset(wr_buf, 0xAB, sizeof(wr_buf));
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_true(err == 0, "bm_zms_mount call failure");
+
+	len = bm_zms_write(&fixture->fs, moved_id, wr_buf, sizeof(wr_buf));
+	wait_for_write();
+	zassert_equal(len, sizeof(wr_buf), "bm_zms_write failed");
+
+	for (int i = 0; i < 100; i++) {
+		len = bm_zms_write(&fixture->fs, rewrite_id, wr_buf, sizeof(wr_buf));
+		wait_for_write();
+		zassert_equal(len, sizeof(wr_buf), "bm_zms_write failed");
+
+		len = bm_zms_get_data_length(&fixture->fs, rewrite_id);
+		zassert_equal(len, sizeof(wr_buf), "write %d stored %d of %d bytes", i, len,
+			      sizeof(wr_buf));
+	}
+
+	/* The entry moved by GC must still be intact. */
+	len = bm_zms_read(&fixture->fs, moved_id, rd_buf, sizeof(rd_buf));
+	zassert_equal(len, sizeof(rd_buf), "bm_zms_read unexpected failure");
+	zassert_mem_equal(wr_buf, rd_buf, sizeof(rd_buf), "moved entry changed");
+}
+
+/*
+ * Test that entries moved by GC in several blocks stay intact.
+ */
+ZTEST_F(bm_zms, test_zms_gc_move_blocks)
+{
+	int err;
+	ssize_t len;
+	/* Above 32 bytes, so GC moves each entry in more than one block. */
+	uint8_t wr_buf[104];
+	uint8_t rd_buf[104];
+	/* IDs 1 to moved_count are written once, so GC must move them. */
+	const uint32_t moved_count = 5;
+	/* Rewritten until GC moves the other entries. */
+	const uint32_t rewrite_id = 10;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_true(err == 0, "bm_zms_mount call failure");
+
+	/* Each moved ID is filled with its own ID value. */
+	for (uint32_t id = 1; id <= moved_count; id++) {
+		memset(wr_buf, id, sizeof(wr_buf));
+		len = bm_zms_write(&fixture->fs, id, wr_buf, sizeof(wr_buf));
+		wait_for_write();
+		zassert_equal(len, sizeof(wr_buf), "bm_zms_write failed");
+	}
+
+	for (int i = 0; i < 100; i++) {
+		memset(wr_buf, 0xAA, sizeof(wr_buf));
+		len = bm_zms_write(&fixture->fs, rewrite_id, wr_buf, sizeof(wr_buf));
+		wait_for_write();
+		zassert_equal(len, sizeof(wr_buf), "bm_zms_write failed");
+
+		for (uint32_t id = 1; id <= moved_count; id++) {
+			memset(wr_buf, id, sizeof(wr_buf));
+			len = bm_zms_read(&fixture->fs, id, rd_buf, sizeof(rd_buf));
+			zassert_equal(len, sizeof(rd_buf), "write %d: ID %d read %d bytes", i, id,
+				      len);
+			zassert_mem_equal(wr_buf, rd_buf, sizeof(rd_buf), "write %d: ID %d changed",
+					  i, id);
+		}
+	}
+}
+
+static int power_cut_write(const struct bm_storage *storage, uint32_t dest, const void *src,
+			   uint32_t len, void *ctx)
+{
+	if (writes_left == 0) {
+		struct bm_storage_evt evt = {
+			.id = BM_STORAGE_EVT_WRITE_RESULT,
+			.result = -EIO,
+			.ctx = ctx,
+		};
+
+		bm_storage_evt_dispatch(storage, &evt);
+		return 0;
+	}
+	if (writes_left > 0) {
+		writes_left--;
+	}
+	return real_api->write(storage, dest, src, len, ctx);
+}
+
+/*
+ * Test that mount finishes GC that a power cut stopped, and that no entry is lost.
+ */
+ZTEST_F(bm_zms, test_zms_gc_power_cut)
+{
+	int err;
+	ssize_t len;
+	/* Above 32 bytes, so GC moves each entry in more than one block. */
+	uint8_t wr_buf[104];
+	uint8_t rd_buf[104];
+	/* IDs 1 to moved_count are written once, so GC must move them. */
+	const uint32_t moved_count = 5;
+	/* Rewritten until the next write must run GC. */
+	const uint32_t rewrite_id = 10;
+
+	real_api = fixture->config.storage_api;
+	power_cut_api = *real_api;
+	power_cut_api.write = power_cut_write;
+	fixture->config.storage_api = &power_cut_api;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_true(err == 0, "bm_zms_mount call failure");
+
+	/* Each moved ID is filled with its own ID value. */
+	for (uint32_t id = 1; id <= moved_count; id++) {
+		memset(wr_buf, id, sizeof(wr_buf));
+		len = bm_zms_write(&fixture->fs, id, wr_buf, sizeof(wr_buf));
+		wait_for_write();
+		zassert_equal(len, sizeof(wr_buf), "bm_zms_write failed");
+	}
+
+	/* Fill the storage until the next write must run GC. */
+	memset(wr_buf, 0xAA, sizeof(wr_buf));
+	while ((fixture->fs.ate_wra >> ADDR_SECT_SHIFT) != TEST_SECTOR_COUNT - 2) {
+		len = bm_zms_write(&fixture->fs, rewrite_id, wr_buf, sizeof(wr_buf));
+		wait_for_write();
+		zassert_equal(len, sizeof(wr_buf), "bm_zms_write failed");
+	}
+	while ((fixture->fs.ate_wra - fixture->fs.data_wra) >=
+	       (sizeof(wr_buf) + 3 * fixture->fs.ate_size)) {
+		len = bm_zms_write(&fixture->fs, rewrite_id, wr_buf, sizeof(wr_buf));
+		wait_for_write();
+		zassert_equal(len, sizeof(wr_buf), "bm_zms_write failed");
+	}
+
+	/* Cut the power while GC moves the entries. */
+	writes_left = 10;
+	bm_zms_write(&fixture->fs, rewrite_id, wr_buf, sizeof(wr_buf));
+	wait_for_write();
+
+	/* Reboot. A mount that finishes GC needs about 40 writes. */
+	writes_left = 200;
+	memset(&fixture->fs, 0, sizeof(fixture->fs));
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_true(err == 0, "bm_zms_mount call failure");
+	writes_left = -1;
+
+	for (uint32_t id = 1; id <= moved_count; id++) {
+		memset(wr_buf, id, sizeof(wr_buf));
+		len = bm_zms_read(&fixture->fs, id, rd_buf, sizeof(rd_buf));
+		zassert_equal(len, sizeof(rd_buf), "ID %d read %d bytes", id, len);
+		zassert_mem_equal(wr_buf, rd_buf, sizeof(rd_buf), "ID %d changed", id);
+	}
+}
+
+/*
+ * zms_recover_last_ate() scans allocation table slots downwards from the end
+ * of a sector. As it finds external-data ATEs, their offset and aligned data
+ * length establish the lower bound of that scan: slots below this boundary
+ * belong to the data area and must not be interpreted as ATEs.
+ *
+ * An inline-data ATE following an external-data ATE must preserve that lower
+ * bound. This test creates that sequence, embeds a CRC-valid ATE-shaped
+ * pattern in the payload, and verifies that recovery does not scan far enough
+ * to let the payload alter the recovered data write address.
+ */
+ZTEST_F(bm_zms, test_zms_mount_fake_ate)
+{
+	struct zms_ate fake_ate;
+	uint8_t data[64];
+	uint32_t inline_data = 0;
+	int err;
+	ssize_t len;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount failed: %d", err);
+
+	/* Fill the data record with erased bytes, then embed a valid-looking ATE. */
+	memset(data, fixture->fs.nvm_info->erase_value, sizeof(data));
+	memset(&fake_ate, 0, sizeof(fake_ate));
+	fake_ate.cycle_cnt = fixture->fs.sector_cycle;
+	fake_ate.len = 256;
+	fake_ate.id = 0x01000100;
+	fake_ate.offset = UINT32_MAX;
+	fake_ate.crc8 = crc8_ccitt(0xff,
+				   (uint8_t *)&fake_ate + SIZEOF_FIELD(struct zms_ate, crc8),
+				   sizeof(fake_ate) - SIZEOF_FIELD(struct zms_ate, crc8));
+	memcpy(data + sizeof(fake_ate), &fake_ate, sizeof(fake_ate));
+
+	len = bm_zms_write(&fixture->fs, TEST_DATA_ID, data, sizeof(data));
+	wait_for_write();
+	zassert_equal(len, sizeof(data), "bm_zms_write failed: %zd", len);
+
+	/*
+	 * The newer inline-data ATE is visited after the external-data ATE during
+	 * the downward scan. It verifies that this inline ATE preserves the data
+	 * boundary established by the external-data ATE.
+	 */
+	len = bm_zms_write(&fixture->fs, TEST_DATA_ID + 1, &inline_data, sizeof(inline_data));
+	wait_for_write();
+	zassert_equal(len, sizeof(inline_data), "bm_zms_write of inline data failed: %zd", len);
+
+	/* Simulate a reboot so recovery, rather than the live cursors, is used. */
+	memset(&fixture->fs, 0, sizeof(fixture->fs));
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount after reboot failed: %d", err);
+	zassert_equal(fixture->fs.data_wra, sizeof(data),
+		      "data payload was mistaken for an ATE: data_wra=%llx",
+		      fixture->fs.data_wra);
+}
+
+/*
+ * Test bm_zms_active_sector_free_space() and bm_zms_calc_free_space().
+ */
+ZTEST_F(bm_zms, test_bm_zms_free_space)
+{
+	size_t max_space_in_sector;
+	size_t free_space_sector;
+	size_t free_space_total;
+	size_t write_len;
+	ssize_t len;
+	uint32_t id;
+	int err;
+	char write_buf[TEST_SECTOR_SIZE + 1];
+
+	fixture->config.sector_count = 2;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_equal(err, 0, "bm_zms_mount call failure: %d", err);
+
+	max_space_in_sector = fixture->fs.sector_size - fixture->fs.ate_size * 5;
+
+	free_space_sector = max_space_in_sector;
+	zassert_equal(free_space_sector, bm_zms_active_sector_free_space(&fixture->fs),
+		      "unexpected free space in empty sector");
+	free_space_total = max_space_in_sector;
+	zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+		      "unexpected free space in empty filesystem");
+
+	id = 0;
+
+	len = bm_zms_write(&fixture->fs, id, write_buf, max_space_in_sector + 1);
+	zassert_equal(len, -EINVAL, "bm_zms_write unexpected failure: %zd", len);
+
+	do {
+		write_len = free_space_total;
+		len = bm_zms_write(&fixture->fs, id, write_buf, write_len);
+		zassert_equal(len, write_len, "bm_zms_write failed: %zd", len);
+		wait_for_write();
+		zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+			      "expected sector to appear full");
+		zassert_equal(0, bm_zms_calc_free_space(&fixture->fs),
+			      "expected filesystem to appear full");
+
+		err = bm_zms_delete(&fixture->fs, id);
+		zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+		wait_for_write();
+		zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+			      "expected sector to appear full");
+		zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+			      "unexpected total free space");
+
+		write_len -= fixture->fs.ate_size;
+		while (write_len > ZMS_DATA_IN_ATE_SIZE) {
+			len = bm_zms_write(&fixture->fs, id, write_buf, write_len);
+			zassert_equal(len, write_len, "bm_zms_write failed: %zd (write_len %zu)",
+				      len, write_len);
+			wait_for_write();
+			zassert_equal(ZMS_DATA_IN_ATE_SIZE,
+				      bm_zms_active_sector_free_space(&fixture->fs),
+				      "unexpected free space in active sector");
+			zassert_equal(ZMS_DATA_IN_ATE_SIZE, bm_zms_calc_free_space(&fixture->fs),
+				      "unexpected total free space");
+
+			len = bm_zms_write(&fixture->fs, id + 1, write_buf, ZMS_DATA_IN_ATE_SIZE);
+			zassert_equal(len, ZMS_DATA_IN_ATE_SIZE, "bm_zms_write failed: %zd", len);
+			wait_for_write();
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+			      "expected sector to appear full");
+			zassert_equal(0, bm_zms_calc_free_space(&fixture->fs),
+				      "expected filesystem to appear full");
+
+			err = bm_zms_delete(&fixture->fs, id + 1);
+			zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+			wait_for_write();
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+				      "expected sector to appear full");
+			zassert_equal(ZMS_DATA_IN_ATE_SIZE, bm_zms_calc_free_space(&fixture->fs),
+				      "unexpected total free space");
+
+			err = bm_zms_delete(&fixture->fs, id);
+			zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+			wait_for_write();
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+				      "expected sector to appear full");
+			zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+				      "unexpected total free space");
+
+			if (write_len <= (fixture->fs.nvm_info->wear_unit + ZMS_DATA_IN_ATE_SIZE)) {
+				break;
+			}
+			write_len -= fixture->fs.nvm_info->wear_unit;
+
+			if (write_len <
+			    (free_space_total - fixture->fs.ate_size - ZMS_DATA_IN_ATE_SIZE)) {
+				break;
+			}
+		}
+
+		len = bm_zms_write(&fixture->fs, id, write_buf, 1);
+		zassert_equal(len, 1, "bm_zms_write failed: %zd", len);
+		wait_for_write();
+		id++;
+
+		free_space_sector -= fixture->fs.ate_size;
+		zassert_equal(free_space_sector, bm_zms_active_sector_free_space(&fixture->fs),
+			      "unexpected free space in active sector");
+		free_space_total = free_space_sector;
+		zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+			      "unexpected total free space");
+	} while (free_space_total > 0);
+
+	for (uint32_t delete_id = 0; delete_id < id; delete_id++) {
+		err = bm_zms_delete(&fixture->fs, delete_id);
+		zassert_equal(err, 0, "bm_zms_delete call failure: %d", err);
+		wait_for_write();
+
+		free_space_total += fixture->fs.ate_size;
+		zassert_equal(free_space_total, bm_zms_calc_free_space(&fixture->fs),
+			      "unexpected total free space");
+
+		if (free_space_sector == 0) {
+			free_space_sector = free_space_total;
+			zassert_equal(0, bm_zms_active_sector_free_space(&fixture->fs),
+				      "unexpected free space in active sector");
+		} else {
+			free_space_sector -= fixture->fs.ate_size;
+			zassert_equal(free_space_sector,
+				      bm_zms_active_sector_free_space(&fixture->fs),
+				      "unexpected free space in active sector");
+		}
+	}
+	zassert_equal(free_space_total, max_space_in_sector, "expected file system to be empty");
+}
+
+static struct bm_zms_fs *cycle_fs;
+static uint8_t cycle_expected;
+static bool cycle_changed;
+
+static int cycle_check_read(const struct bm_storage *storage, uint32_t src, void *dest,
+			    uint32_t len)
+{
+	if (cycle_fs && (cycle_fs->sector_cycle != cycle_expected)) {
+		cycle_changed = true;
+	}
+	return real_api->read(storage, src, dest, len);
+}
+
+/*
+ * Test that bm_zms_calc_free_space() does not change fs->sector_cycle while it runs.
+ * A write step can run in an interrupt during the call, and it builds its ATE with
+ * fs->sector_cycle.
+ */
+ZTEST_F(bm_zms, test_zms_calc_free_space_keeps_cycle)
+{
+	int err;
+	ssize_t len;
+	uint32_t data = 1;
+
+	real_api = fixture->config.storage_api;
+	power_cut_api = *real_api;
+	power_cut_api.read = cycle_check_read;
+	fixture->config.storage_api = &power_cut_api;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_true(err == 0, "bm_zms_mount call failure");
+
+	len = bm_zms_write(&fixture->fs, 1, &data, sizeof(data));
+	wait_for_write();
+	zassert_equal(len, sizeof(data), "bm_zms_write failed");
+
+	/* Each storage read during the call checks fs->sector_cycle. */
+	cycle_expected = fixture->fs.sector_cycle;
+	cycle_changed = false;
+	cycle_fs = &fixture->fs;
+	len = bm_zms_calc_free_space(&fixture->fs);
+	cycle_fs = NULL;
+
+	zassert_true(len >= 0, "bm_zms_calc_free_space failed: %d", len);
+	zassert_false(cycle_changed, "fs->sector_cycle changed during bm_zms_calc_free_space()");
+}
+
+/* Cuts the power at the write of the sector 1 empty ATE. */
+static int header_cut_write(const struct bm_storage *storage, uint32_t dest, const void *src,
+			    uint32_t len, void *ctx)
+{
+	if (dest == (2 * TEST_SECTOR_SIZE - sizeof(struct zms_ate))) {
+		writes_left = 0;
+	}
+	return power_cut_write(storage, dest, src, len, ctx);
+}
+
+/*
+ * Test that mount opens the write sector again if a power cut stopped it from being
+ * opened. Otherwise new entries are written with an invalid cycle and cannot be read.
+ */
+ZTEST_F(bm_zms, test_zms_power_cut_opening_sector)
+{
+	int err;
+	ssize_t len;
+	uint32_t data = 0;
+
+#if defined(CONFIG_BOARD_NATIVE_SIM)
+	/* Storage of a new device. bm_zms_clear() leaves sector 1 already opened. */
+	memset(mem, 0xFF, sizeof(mem));
+#else
+	ztest_test_skip();
+#endif
+
+	real_api = fixture->config.storage_api;
+	power_cut_api = *real_api;
+	power_cut_api.write = header_cut_write;
+	fixture->config.storage_api = &power_cut_api;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount failed: %d", err);
+
+	/* Fill sector 0 until bm_zms moves to sector 1, where the power cut happens. */
+	while ((fixture->fs.ate_wra >> ADDR_SECT_SHIFT) == 0) {
+		bm_zms_write(&fixture->fs, TEST_DATA_ID, &data, sizeof(data));
+		wait_for_write();
+		data++;
+	}
+
+	/* Reboot, with no more power cuts. */
+	writes_left = -1;
+	power_cut_api.write = power_cut_write;
+	memset(&fixture->fs, 0, sizeof(fixture->fs));
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount after reboot failed: %d", err);
+	data = 1234;
+	len = bm_zms_write(&fixture->fs, TEST_DATA_ID + 1, &data, sizeof(data));
+	wait_for_write();
+	zassert_equal(len, sizeof(data), "bm_zms_write failed: %zd", len);
+
+	data = 0;
+	len = bm_zms_read(&fixture->fs, TEST_DATA_ID + 1, &data, sizeof(data));
+	zassert_equal(len, sizeof(data), "bm_zms_read failed: %zd", len);
+	zassert_equal(data, 1234, "read %u", data);
+}
+
+/*
+ * Test that deleted entries stay deleted after the 8-bit sector cycle wraps.
+ * Closing a sector must fill all unused ATE slots with junk, otherwise old ATEs in
+ * the gap become valid again when the sector cycle returns to their value.
+ */
+ZTEST_F(bm_zms, test_zms_close_gap_deleted_entries)
+{
+#if defined(CONFIG_BOARD_NATIVE_SIM)
+	const uint32_t first_id = 1000;
+	const uint32_t count = 50;
+	/* Sector 0 is reused once per round, so its cycle returns after 256 rounds. */
+	const uint32_t cycle_rounds = 256;
+	const uint32_t max_writes = 10000;
+	uint8_t big[250];
+	uint32_t value;
+	uint32_t writes = 0;
+	uint32_t rounds = 0;
+	uint64_t prev_sector;
+	ssize_t len;
+	int err;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	for (uint32_t id = first_id; id < first_id + count; id++) {
+		value = id;
+		len = bm_zms_write(&fixture->fs, id, &value, sizeof(value));
+		wait_for_write();
+		zassert_equal(len, sizeof(value), "bm_zms_write failed");
+	}
+
+	for (uint32_t id = first_id; id < first_id + count; id++) {
+		err = bm_zms_delete(&fixture->fs, id);
+		wait_for_write();
+		zassert_ok(err, "bm_zms_delete call failure");
+	}
+
+	/* Large writes close each sector with a gap, until sector 0 has its cycle again. */
+	memset(big, 0x42, sizeof(big));
+	prev_sector = fixture->fs.ate_wra >> ADDR_SECT_SHIFT;
+
+	while (rounds < cycle_rounds) {
+		zassert_true(writes++ < max_writes, "sector 0 was not reused %u times",
+			     cycle_rounds);
+
+		len = bm_zms_write(&fixture->fs, 1, big, sizeof(big));
+		wait_for_write();
+		zassert_equal(len, sizeof(big), "bm_zms_write failed");
+
+		if (((fixture->fs.ate_wra >> ADDR_SECT_SHIFT) == 0) && (prev_sector != 0)) {
+			rounds++;
+		}
+		prev_sector = fixture->fs.ate_wra >> ADDR_SECT_SHIFT;
+	}
+
+	/* Reboot, so mount recovers the newest entries from flash. */
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	for (uint32_t id = first_id; id < first_id + count; id++) {
+		len = bm_zms_read(&fixture->fs, id, &value, sizeof(value));
+		zassert_equal(len, -ENOENT, "deleted id %u is readable again", id);
+	}
+
+	/* The live entry must be intact. */
+	len = bm_zms_read(&fixture->fs, 1, big, sizeof(big));
+	zassert_equal(len, sizeof(big), "bm_zms_read unexpected failure");
+#else
+	/* About 3000 writes would wear the RRAM. */
+	ztest_test_skip();
+#endif
+}
+
+/*
+ * Test that an entry stays gone after the sector cycle wraps from repeated clears.
+ */
+ZTEST_F(bm_zms, test_zms_clear_cycle_wrap)
+{
+#if defined(CONFIG_BOARD_NATIVE_SIM)
+	const uint32_t id = 7;
+	const uint32_t clears = 256;
+	uint32_t value = 0xA5A5A5A5;
+	ssize_t len;
+	int err;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	len = bm_zms_write(&fixture->fs, id, &value, sizeof(value));
+	wait_for_write();
+	zassert_equal(len, sizeof(value), "bm_zms_write failed");
+
+	for (uint32_t i = 0; i < clears; i++) {
+		err = bm_zms_clear(&fixture->fs);
+		wait_for_clear();
+		zassert_ok(err, "bm_zms_clear call failure");
+
+		err = bm_zms_mount(&fixture->fs, &fixture->config);
+		wait_for_mount();
+		zassert_ok(err, "bm_zms_mount call failure");
+
+		len = bm_zms_read(&fixture->fs, id, &value, sizeof(value));
+		zassert_equal(len, -ENOENT, "id %u is readable after clear %u", id, i + 1);
+	}
+#else
+	/* 256 clears would wear the RRAM. */
+	ztest_test_skip();
+#endif
+}
+
+/*
+ * Test that a write is rejected while a clear is queued.
+ */
+ZTEST_F(bm_zms, test_zms_write_after_clear)
+{
+	uint32_t value = 0x12345678;
+	ssize_t len;
+	int err;
+
+	err = bm_zms_mount(&fixture->fs, &fixture->config);
+	wait_for_mount();
+	zassert_ok(err, "bm_zms_mount call failure");
+
+	err = bm_zms_clear(&fixture->fs);
+	zassert_ok(err, "bm_zms_clear call failure");
+
+	len = bm_zms_write(&fixture->fs, 1, &value, sizeof(value));
+	zassert_equal(len, -EACCES, "bm_zms_write accepted during clear, returned %d", len);
+
+	wait_for_clear();
 }
