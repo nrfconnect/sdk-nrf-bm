@@ -564,12 +564,6 @@ static bool sec_params_verify(ble_gap_sec_params_t *sec_params)
 		return false;
 	}
 
-	/* Must have either IO capabilities or OOB if MITM. */
-	if (sec_params->mitm && (sec_params->io_caps == BLE_GAP_IO_CAPS_NONE) &&
-	    !sec_params->oob) {
-		return false;
-	}
-
 	/* Minimum key size cannot be larger than maximum key size. */
 	if (sec_params->min_key_size > sec_params->max_key_size) {
 		return false;

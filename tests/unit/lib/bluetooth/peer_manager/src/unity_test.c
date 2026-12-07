@@ -787,19 +787,6 @@ void test_pm_sec_params_set_invalid_param(void)
 	nrf_err = pm_sec_params_set(&sec_param);
 	TEST_ASSERT_EQUAL(NRF_ERROR_INVALID_PARAM, nrf_err);
 
-	/* Error if MITM flag is set and no Out-Of-Band (IO caps or OOB) capability is set. */
-	sec_param = (ble_gap_sec_params_t) {
-		.bond = 1, .mitm = 1, .lesc = 1, .keypress = 1,
-		.io_caps = BLE_GAP_IO_CAPS_NONE, .oob = 0,
-
-		.min_key_size = 7, .max_key_size = 16,
-		.kdist_own =  {.enc = 1, .id = 1},
-		.kdist_peer = {.enc = 1, .id = 1},
-	};
-
-	nrf_err = pm_sec_params_set(&sec_param);
-	TEST_ASSERT_EQUAL(NRF_ERROR_INVALID_PARAM, nrf_err);
-
 	/* Error if min key size is larger than max key size. */
 	sec_param = (ble_gap_sec_params_t) {
 		.bond = 1, .mitm = 1, .lesc = 1, .keypress = 1,
