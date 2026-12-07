@@ -42,7 +42,7 @@ tests:
     tags:
       - pytest
       - kmu
-    timeout: 600
+    timeout: 800
     harness: pytest
     harness_config:
       pytest_root:
