@@ -1,0 +1,62 @@
+name: NCS BM release SBOM
+
+on:
+  push:
+    tags:
+      - '*'
+  workflow_dispatch:
+    inputs:
+      ncs_bm_ref:
+        description: 'Release tag to be scanned, for example v3.4.3'
+        required: true
+        type: string
+      spdx_version:
+        description: SPDX version of the report
+        type: choice
+        options:
+          - '2.3'
+          - '3.0'
+        default: '2.3'
+      disable_upload:
+        description: Generate and sign the SBOM, but do not upload it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.ncs_bm_ref || github.ref }}-${{ inputs.spdx_version }}
+  cancel-in-progress: false
+
+jobs:
+  sbom:
+    name: Signed SBOM
+    runs-on:
+      - runs-on=${{ github.run_id }}
+      - runner=16cpu-linux-x64
+      - volume=120gb
+      - family=c6id+m6id+r6id
+      - ram=128
+      - spot=false
+    environment: sbom-signing
+    steps:
+      - name: Mount RAMDISK
+        run: |
+          sudo mount -t tmpfs -o size=64G,uid=$(id -u),gid=$(id -g),mode=755 tmpfs "$GITHUB_WORKSPACE"
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Generate, sign and upload the SBOM
+        uses: nrfconnect/action-sbom-upload@f5785d3bd598fd2f759352e3030c842216badc2e
+        with:
+          repository: nrfconnect/sdk-nrf-bm
+          nrf_path: nrf
+          repo_ref: ${{ inputs.ncs_bm_ref || github.ref_name }}
+          spdx_version: ${{ inputs.spdx_version || '2.3' }}
+          signing_key: ${{ secrets.SBOM_SIGNING_KEY }}
+          signing_password: ${{ secrets.SBOM_SIGNING_PASSWORD }}
+          public_key: ${{ vars.SBOM_PUBLIC_KEY }}
+          artifactory_user: ${{ secrets.COM_NORDICSEMI_FILES_USERNAME }}
+          artifactory_pass: ${{ secrets.COM_NORDICSEMI_FILES_PASSWORD }}
+          jfrog_upload_path: "NCS-BM/external/"
+          disable_upload: ${{ inputs.disable_upload }}
