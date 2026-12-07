@@ -554,11 +554,6 @@ static bool sec_params_verify(ble_gap_sec_params_t *sec_params)
 		return false;
 	}
 
-	/* OOB not allowed unless MITM. */
-	if (!sec_params->mitm && sec_params->oob) {
-		return false;
-	}
-
 	/* IO Capabilities must be one of the valid values from @ref BLE_GAP_IO_CAPS. */
 	if (sec_params->io_caps > BLE_GAP_IO_CAPS_KEYBOARD_DISPLAY) {
 		return false;
