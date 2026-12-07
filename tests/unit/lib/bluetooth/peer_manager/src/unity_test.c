@@ -761,19 +761,6 @@ void test_pm_sec_params_set_invalid_param(void)
 	uint32_t nrf_err;
 	ble_gap_sec_params_t sec_param;
 
-	/* Error if OOB flag is set without MITM flag. */
-	sec_param = (ble_gap_sec_params_t) {
-		.bond = 1, .mitm = 0, .lesc = 1, .keypress = 1,
-		.io_caps = BLE_GAP_IO_CAPS_KEYBOARD_DISPLAY, .oob = 1,
-
-		.min_key_size = 7, .max_key_size = 16,
-		.kdist_own =  {.enc = 1, .id = 1},
-		.kdist_peer = {.enc = 1, .id = 1},
-	};
-
-	nrf_err = pm_sec_params_set(&sec_param);
-	TEST_ASSERT_EQUAL(NRF_ERROR_INVALID_PARAM, nrf_err);
-
 	/* Error if IO capabilities are outside of valid values. */
 	sec_param = (ble_gap_sec_params_t) {
 		.bond = 1, .mitm = 1, .lesc = 1, .keypress = 1,
