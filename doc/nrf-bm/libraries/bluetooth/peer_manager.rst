@@ -151,47 +151,47 @@ The following code example shows how the Peer Manager is initialized:
 
    static uint32_t peer_manager_init(bool erase_bonds)
    {
-      uint32_t nrf_err;
-      ble_gap_sec_params_t sec_param;
+       uint32_t nrf_err;
+       ble_gap_sec_params_t sec_param;
 
-      nrf_err = pm_init();
-      if (nrf_err) {
-         return nrf_err;
-      }
+       nrf_err = pm_init();
+       if (nrf_err) {
+           return nrf_err;
+       }
 
-      if (erase_bonds) {
-         pm_peers_delete();
-      }
+       if (erase_bonds) {
+           pm_peers_delete();
+       }
 
-      /* Security parameters to be used for all security procedures. */
-      sec_param = (ble_gap_sec_params_t) {
-         .bond = SEC_PARAM_BOND,
-         .mitm = BLE_GAP_DEFAULT_MITM,
-         .lesc = BLE_GAP_DEFAULT_LESC,
-         .keypress = SEC_PARAM_KEYPRESS,
-         .io_caps = SEC_PARAM_IO_CAPABILITIES,
-         .oob = SEC_PARAM_OOB,
-         .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
-         .max_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
-         .kdist_own.enc = 1,
-         .kdist_own.id = 1,
-         .kdist_peer.enc = 1,
-         .kdist_peer.id = 1,
-      };
+       /* Security parameters to be used for all security procedures. */
+       sec_param = (ble_gap_sec_params_t) {
+           .bond = 1,
+           .mitm = BLE_GAP_DEFAULT_MITM,
+           .lesc = BLE_GAP_DEFAULT_LESC,
+           .keypress = 0,
+           .io_caps = BLE_GAP_IO_CAPS_KEYBOARD_DISPLAY,
+           .oob = 0,
+           .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
+           .max_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
+           .kdist_own.enc = 1,
+           .kdist_own.id = 1,
+           .kdist_peer.enc = 1,
+           .kdist_peer.id = 1,
+       };
 
-      nrf_err = pm_sec_params_set(&sec_param);
-      if (nrf_err) {
-         LOG_ERR("pm_sec_params_set() failed, nrf_error %#x", nrf_err);
-         return nrf_err;
-      }
+       nrf_err = pm_sec_params_set(&sec_param);
+       if (nrf_err) {
+           LOG_ERR("pm_sec_params_set() failed, nrf_error %#x", nrf_err);
+           return nrf_err;
+       }
 
-      nrf_err = pm_register(pm_evt_handler);
-      if (nrf_err) {
-         LOG_ERR("pm_register() failed, nrf_error %#x", nrf_err);
-         return nrf_err;
-      }
+       nrf_err = pm_register(pm_evt_handler);
+       if (nrf_err) {
+           LOG_ERR("pm_register() failed, nrf_error %#x", nrf_err);
+           return nrf_err;
+       }
 
-      return NRF_SUCCESS;
+       return NRF_SUCCESS;
    }
 
 Usage
@@ -217,91 +217,91 @@ The following list shows the required security parameters for common use cases:
 
 * Pairing, no bonding:
 
-   .. code-block:: c
+  .. code-block:: c
 
-      ble_gap_sec_params_t sec_param = (ble_gap_sec_params_t) {
-         .bond = false,
+     ble_gap_sec_params_t sec_param = {
+         .bond = 0,
          .mitm = BLE_GAP_DEFAULT_MITM,
          .lesc = BLE_GAP_DEFAULT_LESC,
          .keypress = 0,
          .io_caps = BLE_GAP_IO_CAPS_NONE,
-         .oob = false,
+         .oob = 0,
          .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .max_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .kdist_own.enc = 0,
          .kdist_own.id = 0,
          .kdist_peer.enc = 0,
          .kdist_peer.id = 0,
-      };
+     };
 
 * Just Works bonding:
 
-   .. code-block:: c
+  .. code-block:: c
 
-      ble_gap_sec_params_t sec_param = (ble_gap_sec_params_t) {
-         .bond = true,
+     ble_gap_sec_params_t sec_param = {
+         .bond = 1,
          .mitm = BLE_GAP_DEFAULT_MITM,
          .lesc = BLE_GAP_DEFAULT_LESC,
          .keypress = 0,
          .io_caps = BLE_GAP_IO_CAPS_NONE
-         .oob = false,
+         .oob = 0,
          .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .max_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .kdist_own.enc = 1,
          .kdist_own.id = 1,
          .kdist_peer.enc = 1,
          .kdist_peer.id = 1,
-      };
+     };
 
 * Passkey bonding with keyboard capabilities:
 
-   .. code-block:: c
+  .. code-block:: c
 
-      ble_gap_sec_params_t sec_param = (ble_gap_sec_params_t) {
-         .bond = true,
+     ble_gap_sec_params_t sec_param = {
+         .bond = 1,
          .mitm = BLE_GAP_DEFAULT_MITM,
          .lesc = BLE_GAP_DEFAULT_LESC,
          .keypress = 0,
          .io_caps = BLE_GAP_IO_CAPS_KEYBOARD_ONLY,
-         .oob = false,
+         .oob = 0,
          .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .max_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .kdist_own.enc = 1,
          .kdist_own.id = 1,
          .kdist_peer.enc = 1,
          .kdist_peer.id = 1,
-      };
+     };
 
 * OOB bonding:
 
-   .. code-block:: c
+  .. code-block:: c
 
-      ble_gap_sec_params_t sec_param = (ble_gap_sec_params_t) {
-         .bond = true,
+     ble_gap_sec_params_t sec_param = {
+         .bond = 1,
          .mitm = BLE_GAP_DEFAULT_MITM,
          .lesc = BLE_GAP_DEFAULT_LESC,
          .keypress = 0;
          .io_caps = BLE_GAP_IO_CAPS_NONE,
-         .oob = true,
+         .oob = 1,
          .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .max_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .kdist_own.enc = 1,
          .kdist_own.id = 1,
          .kdist_peer.enc = 1,
          .kdist_peer.id = 1,
-      };
+     };
 
 * Disallow IRKs:
 
-   .. code-block:: c
+  .. code-block:: c
 
-      ble_gap_sec_params_t sec_param = (ble_gap_sec_params_t) {
-         .bond = true,
+     ble_gap_sec_params_t sec_param = {
+         .bond = 1,
          .kdist_own.enc = 1,
          .kdist_own.id = 0,
          .kdist_peer.enc = 1,
          .kdist_peer.id = 0,
-      };
+     };
 
 Event handling
 ==============
@@ -315,16 +315,16 @@ The handlers can be provided to the :c:func:`pm_register` function directly, or 
 
    static void pm_evt_handler(const struct pm_evt *p_evt)
    {
-      pm_handler_on_pm_evt(p_evt);
-      pm_handler_disconnect_on_sec_failure(p_evt);
-      pm_handler_flash_clean(p_evt);
+       pm_handler_on_pm_evt(p_evt);
+       pm_handler_disconnect_on_sec_failure(p_evt);
+       pm_handler_flash_clean(p_evt);
 
-      switch (p_evt->evt_id) {
-      case PM_EVT_PEERS_DELETE_SUCCEEDED:
-         scan_start();
-         break;
-      default:
-         break;
+       switch (p_evt->evt_id) {
+       case PM_EVT_PEERS_DELETE_SUCCEEDED:
+           scan_start();
+           break;
+       default:
+           break;
       }
    }
 
@@ -355,7 +355,7 @@ The store operation is finished when either the :c:enum:`PM_EVT_PEER_DATA_UPDATE
 
    nrf_err = pm_peer_data_remote_db_store(peer_id, array_of_services, number_of_services, &store_token);
    if (nrf_err != NRF_SUCCESS && nrf_err != NRF_ERROR_BUSY) {
-      return nrf_err;
+       return nrf_err;
    }
 
 The :c:func:`pm_peer_data_remote_db_store`, :c:func:`pm_peer_data_bonding_store`, and :c:func:`pm_peer_data_app_data_store` functions call the :c:func:`pm_peer_data_store` function.
@@ -368,7 +368,7 @@ The :c:func:`pm_peer_data_store` function can also be used directly, as in the f
 
    nrf_err = pm_peer_data_store(peer_id, PM_PEER_DATA_ID_GATT_REMOTE, array_of_services, number_of_services, &store_token);
    if (nrf_err != NRF_SUCCESS && nrf_err != NRF_ERROR_BUSY) {
-      return nrf_err;
+       return nrf_err;
    }
 
 Using allow list
@@ -382,22 +382,22 @@ The following example shows how to use the :c:func:`pm_allow_list_set` function 
 .. code-block:: c
 
    {
-      /* Fetch a list of peer IDs from Peer Manager and add them to the allow list. */
+       /* Fetch a list of peer IDs from Peer Manager and add them to the allow list. */
 
-      uint16_t peer_ids[8] = {PM_PEER_ID_INVALID};
-      uint32_t n_peer_ids = 0;
-      uint16_t peer_id = pm_next_peer_id_get(PM_PEER_ID_INVALID);
+       uint16_t peer_ids[8];
+       uint32_t n_peer_ids = 0;
+       uint16_t peer_id = pm_next_peer_id_get(PM_PEER_ID_INVALID);
 
-      while((peer_id != PM_PEER_ID_INVALID) && (n_peer_ids < 8)) {
-         peer_ids[n_peer_ids++] = peer_id;
-         peer_id = pm_next_peer_id_get(peer_id);
-      }
+       while ((peer_id != PM_PEER_ID_INVALID) && (n_peer_ids < 8)) {
+           peer_ids[n_peer_ids++] = peer_id;
+           peer_id = pm_next_peer_id_get(peer_id);
+       }
 
-      /* Set the allow list. */
-      nrf_err = pm_allow_list_set(peer_ids, n_peer_ids);
-      if (nrf_err) {
-         return nrf_err;
-      }
+       /* Set the allow list. */
+       nrf_err = pm_allow_list_set(peer_ids, n_peer_ids);
+       if (nrf_err) {
+           return nrf_err;
+       }
    }
 
    static void on_adv_evt(ble_adv_evt_t ble_adv_evt)
