@@ -42,7 +42,7 @@ The :ref:`record_text_t4t_sample` sample demonstrates full usage.
 API documentation
 *****************
 
-| Header file: :file:`bm/nfc/t4t/ndef_file.h`
+| Header file: :file:`include/bm/nfc/t4t/ndef_file.h`
 | Source file: :file:`subsys/nfc/t4t/ndef_file.c`
 
 :ref:`NDEF file API reference <nfc_t4t_ndef_file>`

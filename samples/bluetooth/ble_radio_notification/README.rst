@@ -65,5 +65,5 @@ Make sure that these are installed before starting the testing procedure.
 
 1. Compile and program the application.
 #. In the Serial Terminal, observe that the ``BLE Radio Notification sample initialized`` message is printed.
-#. Observe that the **LED 2** blinks while the device is advertising and the radio is active.
-#. Observe that the **LED 2** stops blinking when advertising stops.
+#. Observe that **LED 2** blinks while the device is advertising and the radio is active.
+#. Observe that **LED 2** stops blinking when advertising stops.

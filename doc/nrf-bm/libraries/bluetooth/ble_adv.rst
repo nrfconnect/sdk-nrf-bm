@@ -27,7 +27,7 @@ The library supports the following connectable advertising modes:
 
 * **Directed High Duty** - After disconnecting, the application immediately attempts to reconnect to the most recently connected peer.
   This advertising mode is useful for staying connected to one peer and seamlessly recovering from accidental disconnects.
-  This mode is only allowed for limited duration since it has a high chance of blocking other wireless traffic.
+  This mode is only allowed for a limited duration since it has a high chance of blocking other wireless traffic.
   Directed High Duty will only work if extended advertising is disabled.
 * **Directed** - Direct advertising to the last connected peer.
   This mode has a lower duty cycle compared to Directed High Duty.
@@ -78,7 +78,7 @@ The library is enabled and configured using the Kconfig system:
   * :kconfig:option:`CONFIG_BLE_ADV` - Enables the advertising library.
   * :kconfig:option:`CONFIG_BLE_ADV_DATA` - Enables the advertising and scan response data encoder.
     You can enable this without :kconfig:option:`CONFIG_BLE_ADV` if the full library is not required.
-  * :kconfig:option:`CONFIG_BLE_ADV_RESTART_ON_DISCONNECT`- Starts advertising upon disconnect.
+  * :kconfig:option:`CONFIG_BLE_ADV_RESTART_ON_DISCONNECT` - Starts advertising upon disconnect.
 
 * Directed advertising settings:
 
@@ -119,7 +119,7 @@ Initialization
 ==============
 
 The library is initialized by calling the :c:func:`ble_adv_init` function.
-See the :c:struct:`ble_adv_config` struct for configuration details.
+See the :c:struct:`ble_adv_config` structure for configuration details.
 
 Usage
 *****
@@ -135,10 +135,11 @@ Likewise, if the allow list request event is ignored, the Fast and Slow advertis
 
 When replying to the :c:enum:`BLE_ADV_EVT_ALLOW_LIST_REQUEST` event, the application must provide the allow list in the following way:
 
-* If the application uses :ref:`lib_peer_manager`: Retrieve the allow list by calling the :c:func:`pm_allow_list_get` function.
+* If the application uses :ref:`lib_peer_manager`, retrieve the allow list by calling the :c:func:`pm_allow_list_get` function.
   Make sure that the :c:func:`pm_allow_list_set` function was previously called.
   Then, call the :c:func:`ble_adv_allow_list_reply` function with the output of the :c:func:`pm_allow_list_get` function.
-* If the application does not use :ref:`lib_peer_manager`: call the :c:func:`sd_ble_gap_whitelist_set` function. Then, call the :c:func:`ble_adv_allow_list_reply` function.
+* If the application does not use :ref:`lib_peer_manager`, call the :c:func:`sd_ble_gap_whitelist_set` function.
+  Then, call the :c:func:`ble_adv_allow_list_reply` function.
   After initialization, call the :c:func:`ble_adv_start` function to start advertising in the intended mode.
 
 The application must reply to the :c:enum:`BLE_ADV_EVT_PEER_ADDR_REQUEST` event by calling the :c:func:`ble_adv_peer_addr_reply` function.

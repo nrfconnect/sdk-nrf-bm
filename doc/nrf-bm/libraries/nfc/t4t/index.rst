@@ -174,8 +174,8 @@ This library requires the following drivers and libraries:
 
 The :ref:`record_text_t4t_sample` sample demonstrates how to use this library.
 
-API reference
-*************
+API documentation
+*****************
 
 | Header file: :file:`nrfxlib/nfc/include/nfc_t4t_lib.h`
 | Library: :file:`nrfxlib/nfc/lib/`

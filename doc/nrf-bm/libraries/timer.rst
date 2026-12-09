@@ -11,7 +11,7 @@ The Bare Metal (BM) Timer library provides a wrapper around Zephyr's Timers func
 
 The BM Timer has a resolution of 1 µs and can run in all power modes.
 This allows for waking up the system after a specific period or at specific intervals, independent of power modes.
-The BM Timer allows the application to create multiple timer instances, each with dedicated, user defined timeout handlers.
+The BM Timer allows the application to create multiple timer instances, each with dedicated, user-defined timeout handlers.
 The timers can be individually started and stopped.
 
 Configuration

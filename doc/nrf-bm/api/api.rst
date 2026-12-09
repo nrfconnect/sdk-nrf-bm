@@ -247,7 +247,7 @@ NFC custom NDEF records
 .. _nfc_ndef_launchapp_msg:
 
 NFC NDEF Launch App messages
-=============================
+============================
 
 .. doxygengroup:: nfc_launchapp_msg
 
@@ -291,8 +291,8 @@ Battery Service
 
 .. _api_ble_bas_client:
 
-Nordic Battery Service (BAS) Client
-===================================
+Battery Service (BAS) Client
+============================
 
 .. doxygengroup:: ble_bas_client
 
@@ -327,7 +327,7 @@ Heart Rate Service
 .. _api_ble_hrs_client:
 
 Heart Rate Service Client
-==========================
+=========================
 
 .. doxygengroup:: ble_hrs_client
 
@@ -372,11 +372,6 @@ Nordic UART Service (NUS) Client
 ================================
 
 .. doxygengroup:: ble_nus_client
-
-SoftDevice Handler
-******************
-
-.. doxygengroup:: nrf_sdh
 
 Utils
 *****

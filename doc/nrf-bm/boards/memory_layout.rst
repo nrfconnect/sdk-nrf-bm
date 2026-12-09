@@ -7,7 +7,8 @@ Board memory layouts
    :local:
    :depth: 3
 
-This page documents the RRAM (flash) and SRAM partition layouts for supported ``bm_*`` board configurations. Use the three-level tabs (**DK** → **SoC** → **SoftDevice**) to view layouts for each combination.
+This page documents the RRAM (flash) and SRAM partition layouts for supported ``bm_*`` board configurations.
+Use the three-level tabs (**DK** → **SoC** → **SoftDevice**) to view layouts for each combination.
 Each diagram shows the partitions from low address (bottom) to high address (top), with hex addresses on the left and sizes on the right.
 
 The diagrams are auto-generated from the board devicetree sources during the documentation build, so they always match the current devicetree files.
@@ -15,7 +16,8 @@ The diagrams are auto-generated from the board devicetree sources during the doc
 Partition descriptions
 **********************
 
-The diagrams use descriptive names. The table below maps each to the devicetree partition label and describes its role.
+The diagrams use descriptive names.
+The table below maps each to the devicetree partition label and describes its role.
 
 RRAM partitions
 ===============
@@ -84,7 +86,7 @@ Select **DK** → **SoC** → **SoftDevice** to view RRAM and SRAM layout diagra
 
 .. tabs::
 
-   .. group-tab:: nRF54L15-DK
+   .. group-tab:: nRF54L15 DK
 
       .. tabs::
 
@@ -178,7 +180,7 @@ Select **DK** → **SoC** → **SoftDevice** to view RRAM and SRAM layout diagra
                   .. image:: /boards/images/bm_nrf54l15dk_nrf54l05_cpuapp_s145_softdevice_mcuboot.svg
                      :alt: nRF54L05 S145 + MCUboot memory layout
 
-   .. group-tab:: nRF54LC10-DK
+   .. group-tab:: nRF54LC10 DK
 
       .. tabs::
 
@@ -212,7 +214,7 @@ Select **DK** → **SoC** → **SoftDevice** to view RRAM and SRAM layout diagra
                   .. image:: /boards/images/bm_nrf54lc10dk_nrf54lc10a_cpuapp_s145_softdevice_mcuboot.svg
                      :alt: nRF54LC10A S145 + MCUboot memory layout
 
-   .. group-tab:: nRF54LM20-DK
+   .. group-tab:: nRF54LM20 DK
 
       .. tabs::
 
@@ -246,7 +248,7 @@ Select **DK** → **SoC** → **SoftDevice** to view RRAM and SRAM layout diagra
                   .. image:: /boards/images/bm_nrf54lm20dk_nrf54lm20a_cpuapp_s145_softdevice_mcuboot.svg
                      :alt: nRF54LM20A S145 + MCUboot memory layout
 
-   .. group-tab:: nRF54LS05-DK
+   .. group-tab:: nRF54LS05 DK
 
       .. tabs::
 
@@ -310,7 +312,7 @@ Select **DK** → **SoC** → **SoftDevice** to view RRAM and SRAM layout diagra
                   .. image:: /boards/images/bm_nrf54ls05dk_nrf54ls05b_cpuapp_s145_softdevice_mcuboot.svg
                      :alt: nRF54LS05B S145 + MCUboot memory layout
 
-   .. group-tab:: nRF54LV10-DK
+   .. group-tab:: nRF54LV10 DK
 
       .. tabs::
 

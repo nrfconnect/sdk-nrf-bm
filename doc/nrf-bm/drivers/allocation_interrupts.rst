@@ -14,8 +14,8 @@ By default, |BMshort| initializes a system timer that is used by both the :ref:`
 This allocates the ``GRTC`` channel ``0`` and ``GRTC_2_IRQn``.
 The initialization starts ``GRTC`` and enables ``SYSCOUNTER``, as required by the SoftDevice.
 
-When the SoftDevice is enabled, it takes the ownership of the peripherals that it needs.
-They will not be available for application to use.
+When the SoftDevice is enabled, it takes ownership of the peripherals that it needs.
+They will not be available for the application to use.
 The SoftDevice is reusing both the `SoftDevice Controller <SoftDevice Controller Integration_>`_ and the `Multiprotocol Service Layer`_ from the |NCS|.
 See the Integration Notes documentation for these libraries to get an overview of the resources that the SoftDevice needs.
 

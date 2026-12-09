@@ -48,7 +48,7 @@ Building and running
 
 This sample can be found under :file:`samples/peripherals/timer/` in the |BMshort| folder structure.
 
-For details on how to create, configure and program a sample, see :ref:`getting_started_with_the_samples`.
+For details on how to create, configure, and program a sample, see :ref:`getting_started_with_the_samples`.
 
 Testing
 =======
@@ -58,6 +58,6 @@ You can test this sample by performing the following steps:
 1. Compile and program the application.
 #. Observe that the ``Timer sample started`` message is logged.
 #. Observe that the ``Timer sample initialized`` message is logged.
-#. Observe that the three words ``Hello``, ``world!``, and ``Bye!`` are logged one after another interlaced with period signs that are logged every half second.
+#. Observe that the three words ``Hello``, ``world!``, and ``bye!`` are logged one after another interlaced with period signs that are logged every half second.
 
-   With the default Kconfig options of the sample, the words ``Hello``, ``world!``, and ``Bye!`` are logged after one, three, and seven seconds, respectively.
+   With the default Kconfig options of the sample, the words ``Hello``, ``world!``, and ``bye!`` are logged after one, three, and seven seconds, respectively.

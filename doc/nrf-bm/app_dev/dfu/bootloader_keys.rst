@@ -11,11 +11,11 @@ For testing and production use cases, unique signing keys must be generated and 
 Signature type
 **************
 
-MCUboot in |BMshort| allow a few signatures types.
+MCUboot in |BMshort| allows a few signature types.
 The ED25519 signature type is recommended as supported for nRF54L Series devices with cryptographic hardware support (CRACEN and KMU).
 The ECDSA P256 signature type is recommended for nRF54LS05A and nRF54LS05B devices as well, but it is supported by software only (``nrf_oberon``).
 It is recommended to use the pure version of the ED25519 signature (:kconfig:option:`SB_CONFIG_BM_BOOT_IMG_HASH_ALG_PURE`).
-The rest of the signature types are for evaluation purpose only and are inherited from the MCUboot project.
+The rest of the signature types are for evaluation purposes only and are inherited from the MCUboot project.
 
 The available signature types are listed in the following table:
 
@@ -108,7 +108,7 @@ This file applies to the MCUboot image only and is edited the same way as the :f
 
 .. _ug_bootloader_keys_embedded:
 
-Bootloader built-in Key
+Bootloader built-in key
 ***********************
 
 For nRF54LS05A and nRF54LS05B devices, the bootloader uses one embedded key.

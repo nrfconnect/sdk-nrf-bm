@@ -31,6 +31,7 @@ Then, it starts again from the first sector after garbage collecting it and eras
 
 Composition of a sector
 =======================
+
 A sector is organized in the following format (example with three sectors):
 
 .. list-table::
@@ -107,8 +108,8 @@ Read operations are synchronous and do not require a callback handler.
 Mounting the storage system
 ===========================
 
-Mounting the storage system starts by checking that the file system properties are correct, such as the sector_size and sector_count.
-Then, the ``bm_zms_mount`` function must be called to make the storage ready.
+Mounting the storage system starts by checking that the file system properties are correct, such as the ``sector_size`` and ``sector_count``.
+Then, the :c:func:`bm_zms_mount` function must be called to make the storage ready.
 
 To mount the file system, the following members in the struct :c:struct:`bm_zms_fs_config` must be set:
 
@@ -126,6 +127,8 @@ To mount the file system, the following members in the struct :c:struct:`bm_zms_
     uint32_t sector_count;
     /** Event handler for propagating events. */
     bm_zms_evt_handler_t evt_handler;
+    /** Storage API implementation */
+    const struct bm_storage_api *storage_api;
   };
 
 Initialization
@@ -161,7 +164,7 @@ Once a write request is processed, the callback handler (if registered) is calle
 If BM_ZMS still has some queued write operations to process, it sets the ``bm_zms_fs.ongoing_writes`` flag to the number of operations that have not finished yet.
 
 If the sector is full (cannot hold the current data + ATE), BM_ZMS moves to the next sector, garbage collects the sector after the newly opened one, and then erases it.
-Data whose size is smaller or equal to 8 bytes is written within the ATE.
+Data with a size of 8 bytes or smaller is written within the ATE.
 
 When a write operation has completed, the library will propagate a :c:enum:`BM_ZMS_EVT_WRITE` event to the configured event handler.
 
@@ -231,7 +234,7 @@ BM_ZMS has an entry size of 16 bytes which means that the maximum available spac
 
 Where:
 
-``NUM_SECTOR``: Total number of sectors
+``NUM_SECTORS``: Total number of sectors
 
 ``SECTOR_SIZE``: Size of the sector
 
@@ -241,7 +244,7 @@ Where:
 
 ``DATA_SIZE``: Size of the small data values (range from 1 to 8)
 
-For example for 4 sectors of 1024 bytes, free space for 8-byte length data is :math:`\frac{3 \times 944 \times 8}{16} = 1416 \, \text{ bytes}`.
+For example, for 4 sectors of 1024 bytes, free space for 8-byte length data is :math:`\frac{3 \times 944 \times 8}{16} = 1416 \, \text{ bytes}`.
 
 Large data values
 =================
@@ -253,7 +256,7 @@ However, it can be taken into account that for N bytes of data (N > 8 bytes), an
 
 For example, for a partition that has 4 sectors of 1024 bytes and for data size of 64 bytes, only 3 sectors are available for writes with a capacity of 944 bytes each.
 Each key-value pair needs an extra 16 bytes for the ATE, which makes it possible to store 11 pairs in each sector (:math:`\frac{944}{80}`).
-Total data that that can be stored in this partition in this case is :math:`11 \times 3 \times 64 = 2112 \text{ bytes}`.
+Total data that can be stored in this partition in this case is :math:`11 \times 3 \times 64 = 2112 \text{ bytes}`.
 
 Wear leveling
 *************
@@ -287,7 +290,7 @@ In addition to the normal writes, the garbage collector will move the data that 
 The same ID and a big partition size are being used and thus no data will be moved by the garbage collector in this case.
 For storage devices that can be written to 20000 times, the storage will last about 4 720 000 minutes (~9 years).
 
-For a more general formula, it is first necessary to compute the effective the used size in BM_ZMS by a typical set of data.
+For a more general formula, it is first necessary to compute the effective size used in BM_ZMS by a typical set of data.
 For ID/data pairs with data <= 8 bytes, ``effective_size`` is 16 bytes.
 For ID/data pairs with data > 8 bytes, ``effective_size`` is ``16 + sizeof(data)`` bytes.
 Assuming that ``total_effective_size`` is the total size of the data that is written in the storage, and that the partition is sized appropriately (double of the effective size) to avoid having the garbage collector moving blocks all the time, the expected lifetime of the device in minutes can be computed as:
@@ -357,8 +360,8 @@ This library selects the following Kconfig options:
 * CRC - :kconfig:option:`CONFIG_CRC`
 * Ring buffer - :kconfig:option:`CONFIG_RING_BUFFER`
 
-API Reference
-*************
+API documentation
+*****************
 
 | Header file: :file:`include/bm/fs/bm_zms.h`
 | Source files: :file:`subsys/fs/bm_zms/`

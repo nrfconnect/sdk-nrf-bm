@@ -49,7 +49,7 @@ Initialization
 ==============
 
 To initialize the service, call the :c:func:`ble_dis_init` function.
-See the :c:struct:`ble_dis_config` struct for configuration details.
+See the :c:struct:`ble_dis_config` structure for configuration details.
 
 Set the ``values`` field of :c:struct:`ble_dis_config` to a :c:struct:`ble_dis_values` instance to supply run-time values, or to ``NULL`` to use the Kconfig build-time defaults.
 

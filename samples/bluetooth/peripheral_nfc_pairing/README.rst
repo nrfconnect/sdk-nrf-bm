@@ -125,7 +125,7 @@ When the NFC tag is read by an NFC polling device, for example, a smartphone or 
 The message that the tag sends to the NFC device contains the data required to initiate pairing.
 To start the NFC data transfer, the NFC device must touch the NFC antenna that is connected to the development kit.
 
-After reading the tag the initiator can connect and pair with the device that is advertising.
+After reading the tag, the initiator can connect and pair with the device that is advertising.
 The connection state of the device is signaled by the LEDs.
 
 NFC data exchange

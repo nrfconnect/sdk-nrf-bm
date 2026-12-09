@@ -15,9 +15,9 @@ This library implements the Bond Management Service with the corresponding set o
 You can configure the service to support your desired feature set of bond management operations.
 All the BMS features in the "LE transport only" mode are supported:
 
- * Delete the bond of the requesting device.
- * Delete all bonds on the server.
- * Delete all bonds on the server except the one of the requesting device.
+* Delete the bond of the requesting device.
+* Delete all bonds on the server.
+* Delete all bonds on the server except the one of the requesting device.
 
 You can enable each feature when initializing the library.
 
@@ -35,7 +35,7 @@ You can set this callback when initializing the library.
 Deleting the bonds
 ==================
 
-The server deletes bonding information on client's request right away when there is no active Bluetooth® Low Energy connection associated with a bond.
+The server deletes bonding information at the client's request right away when there is no active Bluetooth® Low Energy connection associated with a bond.
 Otherwise, the server removes the bond for a given peer when it disconnects.
 
 Configuration
@@ -48,13 +48,13 @@ Initialization
 
 The service instance is declared using the :c:macro:`BLE_BMS_DEF` macro, specifying the name of the instance.
 The service is initialized by calling the :c:func:`ble_bms_init` function.
-See the :c:struct:`ble_bms_config` struct for configuration details, in addition to the BMS specification.
+See the :c:struct:`ble_bms_config` structure for configuration details, in addition to the BMS specification.
 
 Usage
 *****
 
 Events from the service are forwarded through the event handler specified during initialization.
-For a full list of events see the :c:enum:`ble_bms_evt_type` enum.
+For a full list of events, see the :c:enum:`ble_bms_evt_type` enumeration.
 
 Dependencies
 ************
@@ -68,7 +68,7 @@ This service has the following |BMshort| dependencies:
 API documentation
 *****************
 
-| Header file: :file:`include/bluetooth/services/ble_bms.h`
+| Header file: :file:`include/bm/bluetooth/services/ble_bms.h`
 | Source files: :file:`subsys/bluetooth/services/ble_bms/`
 
 :ref:`Bond Management Service API reference <api_ble_bms>`

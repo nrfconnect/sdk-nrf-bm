@@ -32,15 +32,15 @@ Initialization
 
 The service instance is declared using the :c:macro:`BLE_CGMS_DEF` macro, specifying the name of the instance.
 The service is initialized by calling the :c:func:`ble_cgms_init` function.
-See the :c:struct:`ble_cgms_config` struct for configuration details, in addition to the CGMS specification.
+See the :c:struct:`ble_cgms_config` structure for configuration details, in addition to the CGMS specification.
 
 Usage
 *****
 
 Events from the service are forwarded through the event handler specified during initialization.
-For a full list of events see the :c:enum:`ble_cgms_evt_type` enum.
+For a full list of events, see the :c:enum:`ble_cgms_evt_type` enumeration.
 
-The :c:func:`ble_cgms_conn_handle_assign` must be called to assign a connection handle to a CGMS instance.
+The :c:func:`ble_cgms_conn_handle_assign` function must be called to assign a connection handle to a CGMS instance.
 The application can report a new measurement to the CGMS module by calling the :c:func:`ble_cgms_meas_create` function.
 The new measurement is recorded in the RACP database.
 The application can call the :c:func:`ble_cgms_update_status` function to update the CGM status characteristic value.

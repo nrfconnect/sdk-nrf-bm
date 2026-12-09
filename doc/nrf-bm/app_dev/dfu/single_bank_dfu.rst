@@ -1,6 +1,6 @@
 .. _dfu_single_bank:
 
-Single-Bank Device Firmware Update (DFU) Process
+Single-bank Device Firmware Update (DFU) process
 ################################################
 
 |BMlong| supports a single-bank DFU mechanism.
@@ -16,9 +16,9 @@ The following are key steps in the single-bank application update.
 .. figure:: ../../images/single_bank_dfu_steps.svg
    :alt: DFU operations for a single-bank application update
 
-1. **Inititation**: The DFU bootloader enters DFU mode and initiates the update process.
+1. **Initiation**: The DFU bootloader enters DFU mode and initiates the update process.
 #. **Firmware Overwriting**: The new firmware image is transferred directly into the location of the existing application.
-   This overwriting happens in real-time and replaces the current application.
+   This happens in real-time and replaces the current application.
 #. **Validation**: On next reboot, a validation check is performed on the new firmware.
    If the firmware is not valid, the bootloader reverts the device to DFU mode, allowing for another update attempt.
 #. **Activation**: Upon successful validation, the new firmware is activated.

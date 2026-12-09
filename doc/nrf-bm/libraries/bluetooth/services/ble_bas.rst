@@ -28,13 +28,13 @@ Initialization
 
 The service instance is declared using the :c:macro:`BLE_BAS_DEF` macro, specifying the name of the instance.
 The service is initialized by calling the :c:func:`ble_bas_init` function.
-See the :c:struct:`ble_bas_config` struct for configuration details, in addition to the BAS specification.
+See the :c:struct:`ble_bas_config` structure for configuration details, in addition to the BAS specification.
 
 Usage
 *****
 
 Events from the service are forwarded through the event handler specified during initialization.
-For a full list of events see the :c:enum:`ble_bas_evt_type` enum.
+For a full list of events, see the :c:enum:`ble_bas_evt_type` enumeration.
 
 The application can update the battery level by calling the :c:func:`ble_bas_battery_level_update` function.
 If the peer has enabled notifications (CCCD), the function will automatically send a notification.

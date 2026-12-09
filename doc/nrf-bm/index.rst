@@ -32,7 +32,7 @@ The |BMlong| is a distinct repository that incorporates elements from the existi
   Examples of modules/libraries reused in |BMshort| are logging, crypto functionality, and smaller libraries like CRC calculation, signing scripts, and ring buffer.
 * **nrfx:** The |BMshort| solution does not use Zephyr drivers and the Devicetree configuration for peripherals.
   Instead, nrfx drivers are used directly.
-  |BMShort| uses the nrfx drivers that come with |NCS|.
+  |BMshort| uses the nrfx drivers that come with |NCS|.
 * **Tools:** Tools such as the compiler and linker from the original |NCS| are reused in |BMshort|.
   The existing nRF Connect extension in |VSC| is the recommended IDE for working with Bare Metal.
 

@@ -35,7 +35,7 @@ The sample supports the following development kits:
 Overview
 ********
 
-The sample initializes and blinks LED0 on the device.
+The sample initializes and blinks **LED 2** on the device.
 
 User interface
 **************
@@ -60,4 +60,4 @@ You can test this sample by performing the following steps:
 
 1. Compile and program the application.
 #. Observe that the ``LEDs sample initialized`` message is printed.
-#. Observe that LED0 is blinking.
+#. Observe that **LED 2** is blinking.

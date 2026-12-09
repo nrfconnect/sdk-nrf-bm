@@ -7,7 +7,7 @@ UARTE shell sample
    :local:
    :depth: 2
 
-The Shell sample demonstrates how to initialize and use the shell subsystem with an NRFX UARTE based backend with |BMlong|.
+The Shell sample demonstrates how to initialize and use the shell subsystem with an nrfx UARTE-based backend with |BMlong|.
 
 Requirements
 ************
@@ -51,7 +51,7 @@ You can test this sample by performing the following steps:
 1. Compile and program the application.
 #. Observe that the ``bm-uarte:~$`` prompt is printed.
 #. Type :command:`help` and press Enter.
-#. Observe supported commands are printed.
+#. Observe that the supported commands are printed.
 #. Type :command:`terminate` and press Enter.
 #. Observe that the ``goodbye`` message is printed.
 #. Observe that the ``bm-uarte:~$`` prompt is printed again but the shell no longer responds to input.

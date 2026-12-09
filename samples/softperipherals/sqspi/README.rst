@@ -19,7 +19,7 @@ The sample supports the following development kits with on-board SPI external fl
 
    .. group-tab:: Simple board variants
 
-      The following board variants do not have DFU capabilities:
+      The following board variants do **not** have DFU capabilities:
 
       **S115**:
 
@@ -150,7 +150,7 @@ To test this sample, complete the following steps:
 #. Press **Button 2** to read the on-board flash.
    The hex dump shows either all ``0xFF`` (erased) or the data last written to the address.
 #. Press **Button 3** to program the configured message (set by the :kconfig:option:`CONFIG_SAMPLE_SQSPI_MSG` Kconfig option, default ``Hello World!``).
-   The log prints ``Flash operation complete``.
+   The log prints ``Write complete``.
 #. Press **Button 2** to read again.
    The hex dump now starts with the message bytes, confirming the write succeeded.
    For the default configuration, this is ``48 65 6c 6c 6f 20 57 6f 72 6c 64 21 00``, which is ASCII for ``Hello World!``, followed by the string terminator.

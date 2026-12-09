@@ -36,13 +36,14 @@ The automatic handling for each of the four procedures can be individually disab
 
 All of these functionalities are enabled by default and depend on the :kconfig:option:`CONFIG_BLE_CONN_PARAMS` Kconfig option being enabled.
 
-  .. note::
-     If you wish to disable all or part of the automatic handling, you must handle the respective SoftDevice events and invoke the respective SoftDevice supervisor calls yourself.
+.. note::
+   If you wish to disable all or part of the automatic handling, you must handle the respective SoftDevice events and invoke the respective SoftDevice supervisor calls yourself.
 
 Initialization
 ==============
 
-No initialization is needed, however a callback can be registered with the :c:func:`ble_conn_params_evt_handler_set` function to receive events when the parameters are updated.
+No initialization is needed.
+However, a callback can be registered with the :c:func:`ble_conn_params_evt_handler_set` function to receive events when the parameters are updated.
 
 Usage
 *****
@@ -101,7 +102,7 @@ The :kconfig:option:`CONFIG_BLE_CONN_PARAMS_DATA_LENGTH_TX` and :kconfig:option:
 
 Note that the SoftDevice ATT MTU configuration (set by the :kconfig:option:`CONFIG_NRF_SDH_BLE_GATT_MAX_MTU_SIZE` Kconfig option) places limitations on the maximum negotiable data length.
 This is due to memory efficiency in the SoftDevice.
-For instance, to use the definitive max data length of ``251``, the ATT MTU needs to be configured to at least ``247``.
+For instance, to use the maximum data length of ``251``, the ATT MTU needs to be configured to at least ``247``.
 
 The :kconfig:option:`CONFIG_BLE_CONN_PARAMS_INITIATE_DATA_LENGTH_UPDATE` Kconfig option can be set to automatically initiate a data length update on connection.
 
@@ -113,7 +114,7 @@ When a data length update procedure completes, the Bluetooth LE connection param
 Radio PHY mode
 ==============
 
-The radio PHY mode defaults to 1 MB per second at the start of a connection.
+The radio PHY mode defaults to 1 Mbps at the start of a connection.
 This can be changed by initiating a GAP radio PHY mode update procedure.
 Choose either automatic PHY selection, or enable one or more PHY modes to set a preference for new connections:
 
@@ -146,6 +147,6 @@ API documentation
 *****************
 
 | Header file: :file:`include/bm/bluetooth/ble_conn_params.h`
-| Source files: :file:`lib/ble_conn_params/`
+| Source files: :file:`lib/bluetooth/ble_conn_params/`
 
 :ref:`Bluetooth LE Connection Parameter library API reference <api_ble_conn_params>`

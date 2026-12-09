@@ -55,7 +55,7 @@ When notification of Heart Rate Measurement characteristic is enabled, the Heart
 When notification of Battery Level characteristic is enabled, the Battery Level is notified each time the Battery Level measurement timer expires.
 
 The sample supports bonding with the connected device.
-The services security configurations are kept open to allow reading the characteristics without bonding with the device.
+The security configurations of the services are kept open to allow reading the characteristics without bonding with the device.
 
 User interface
 **************

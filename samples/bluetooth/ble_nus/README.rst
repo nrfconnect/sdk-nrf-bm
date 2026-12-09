@@ -51,7 +51,8 @@ LED 1:
 
 .. note::
 
-  LEDs are only used in the normal UARTE configuration. In LPUARTE mode, LEDs are disabled to allow proper low-power operation.
+  LEDs are only used in the normal UARTE configuration.
+  In LPUARTE mode, LEDs are disabled to allow proper low-power operation.
 
   In LPUARTE mode, the LEDs may appear on even when no device is connected for some development kits because it shares pins with the LPUARTE; RX or TX activity can toggle the LED, which is expected behavior.
 
@@ -67,7 +68,7 @@ Building and running with LPUARTE
 
 The :file:`lpuarte.conf` file configures the sample to use the :ref:`LPUARTE <driver_lpuarte>` driver for the NUS Service.
 This is useful for reducing the power consumption.
-The file must be added to the build configuration is VS Code or as an extra argument to west: ``-DEXTRA_CONF_FILE="lpuarte.conf"``.
+The file must be added to the build configuration in VS Code or as an extra argument to west: ``-DEXTRA_CONF_FILE="lpuarte.conf"``.
 
 Testing
 =======
@@ -78,7 +79,8 @@ The sample can be tested in two ways, depending on the selected UART configurati
 
    .. group-tab:: UARTE configuration
 
-      Test the sample using the standard UARTE interface with a single device and one phone. This is the default configuration.
+      Test the sample using the standard UARTE interface with a single device and one phone.
+      This is the default configuration.
 
       1. Compile and program the application.
       #. Connect the device to the computer to access UART 0 and UART 1.
@@ -102,7 +104,7 @@ The sample can be tested in two ways, depending on the selected UART configurati
 
       1. Build the sample with the LPUARTE configuration by adding the extra Kconfig fragment :file:`lpuarte.conf`.
       #. Flash the sample to your device(s).
-      #. Connect the pins as described below, as defined in the boards :file:`board-config.h` header.
+      #. Connect the pins as described below, as defined in the board's :file:`board-config.h` header.
 
          .. include:: /includes/lpuarte_board_connections.txt
 

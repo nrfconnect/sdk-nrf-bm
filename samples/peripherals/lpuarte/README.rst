@@ -44,7 +44,7 @@ By default, the console and logging are disabled to demonstrate low power consum
 Wiring
 ******
 
-The sample requires the following pins to be connected, as defined in the boards :file:`board-config.h` header:
+The sample requires the following pins to be connected, as defined in the board's :file:`board-config.h` header:
 
 * Single-device loopback setup:
 
@@ -65,7 +65,7 @@ User interface
 **************
 
 LED 0:
-  If configured, lit when the device is initialized. (Configurable using the :kconfig:option:`CONFIG_SAMPLE_LPUARTE_INIT_LED` kconfig option)
+  Lit when the device is initialized, if enabled with the :kconfig:option:`CONFIG_SAMPLE_LPUARTE_INIT_LED` Kconfig option.
 
 Building and running
 ********************

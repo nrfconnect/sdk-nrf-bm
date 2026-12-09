@@ -43,13 +43,13 @@ Initialization
 
 The service instance is declared using the :c:macro:`BLE_HIDS_DEF` macro, specifying the name of the instance.
 The service is initialized by calling the :c:func:`ble_hids_init` function.
-See the :c:struct:`ble_hids_config` struct for configuration details, in addition to the HID specification.
+See the :c:struct:`ble_hids_config` structure for configuration details, in addition to the HID specification.
 
 Usage
 *****
 
 Events from the service are forwarded through the event handler specified during initialization.
-For a full list of events see the :c:enum:`ble_hids_evt_type` enum.
+For a full list of events, see the :c:enum:`ble_hids_evt_type` enumeration.
 
 The application can send input reports by calling the :c:func:`ble_hids_inp_rep_send` function.
 Separate functions exist for sending boot keyboard and boot mouse input reports.

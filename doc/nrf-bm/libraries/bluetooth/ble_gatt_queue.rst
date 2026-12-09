@@ -14,7 +14,7 @@ Overview
 
 If the SoftDevice is not able to handle the GATT request at the moment, the Bluetooth LE GATT Queue library buffers the request.
 Later on, when the corresponding Bluetooth LE event indicates that the SoftDevice may be free, the request is retried.
-This library can be used in multiple connections scenario.
+This library can be used in multiple-connection scenarios.
 
 The library currently handles the following types of GATT requests:
 
@@ -39,9 +39,9 @@ If you need an instance that does not use the default parameters, it can be adde
 The library exposes the following Kconfig options for the default configuration:
 
 * :kconfig:option:`CONFIG_BLE_GQ_MAX_CONNECTIONS` - Sets the maximum simultaneous connections the GATT queue instance can manage.
-* :kconfig:option:`CONFIG_BLE_GQ_QUEUE_SIZE` - Sets the max number of requests that can be queued for each connection that have been registered to the GATT queue instance.
+* :kconfig:option:`CONFIG_BLE_GQ_QUEUE_SIZE` - Sets the maximum number of requests that can be queued for each connection that have been registered to the GATT queue instance.
 * :kconfig:option:`CONFIG_BLE_GQ_HEAP_SIZE` - Sets the heap size for storing additional data that can be of variable size.
-  The heap is used for storing the data of write, notify and indicate requests.
+  The heap is used for storing the data of write, notify, and indicate requests.
 
 Initialization
 ==============
@@ -54,7 +54,7 @@ Usage
 Once defined, you can register a connection handle in the Bluetooth LE GATT Queue instance by calling the :c:func:`ble_gq_conn_handle_register` function.
 From this point forward, the GATT Queue instance can handle GATT requests associated with the handle until the connection is no longer valid (for example when a disconnect event occurs).
 
-To add a GATT request to the Gatt Queue instance, call the :c:func:`ble_gq_item_add` function.
+To add a GATT request to the GATT Queue instance, call the :c:func:`ble_gq_item_add` function.
 This function adds a request to the GATT Queue instance and allocates the necessary memory for data that can be held within the request descriptor.
 If the SoftDevice is free and the queue is empty, the request will be processed immediately.
 Otherwise, the request is queued and processed later.

@@ -39,7 +39,7 @@ The library is initialized automatically on application startup.
    The :c:func:`nrfx_gpiote_init` function is called by this library to initialize the GPIOTE instances on application startup.
    The library does not provide any functionality for deinitializing the GPIOTE instances.
    Each nrfx GPIOTE instance can be reinitialized using the nrfx interface.
-   In such case, make sure not to affect other users of the GPIOTE.
+   In such a case, make sure not to affect other users of the GPIOTE.
 
 Usage
 *****

@@ -71,7 +71,7 @@ API documentation
 
 .. _nfc_text_record:
 
-| Header file: :file:`bm/nfc/ndef/text_rec.h`
+| Header file: :file:`include/bm/nfc/ndef/text_rec.h`
 | Source file: :file:`subsys/nfc/ndef/text_rec.c`
 
 :ref:`NDEF text records API reference <nfc_text_rec>`

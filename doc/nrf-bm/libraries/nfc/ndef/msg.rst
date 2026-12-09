@@ -58,7 +58,7 @@ The following code example shows how to generate a record descriptor:
                                    );
 
    // If required, get the record size to length variable.
-   err = nfc_ndef_record_encode( &NFC_NDEF_GENERIC_RECORD_DESC_DEF(record),
+   err = nfc_ndef_record_encode( &NFC_NDEF_GENERIC_RECORD_DESC(record),
                                        NDEF_MIDDLE_RECORD,
                                        NULL,
                                        &length);
@@ -102,13 +102,13 @@ The following code example shows how to create two messages:
    err = nfc_ndef_msg_record_add( &NFC_NDEF_MSG(my_message), record_2);
 
    // Get the message size to the length variable.
-   err_t = nfc_ndef_msg_encode( &NFC_NDEF_MSG(my_message),
+   err = nfc_ndef_msg_encode( &NFC_NDEF_MSG(my_message),
                                        NULL,
                                        &length);
 
    // Encode the message to buffer_for_message.
    ASSERT(length <= 512); // make sure the message fits into the buffer
-   err_t = nfc_ndef_msg_encode( &NFC_NDEF_MSG(my_message),
+   err = nfc_ndef_msg_encode( &NFC_NDEF_MSG(my_message),
                                        buffer_for_message,
                                        &length);
 
@@ -116,12 +116,12 @@ The following code example shows how to create two messages:
    nfc_ndef_msg_clear( &NFC_NDEF_MSG(my_message));
 
    // Add record_3 to the message.
-   // record_3 is a record descriptors as created in the previous code example.
+   // record_3 is a record descriptor as created in the previous code example.
    err = nfc_ndef_msg_record_add( &NFC_NDEF_MSG(my_message), record_3);
 
    // Encode another message to buffer_for_message_2.
    length = 128; // amount of memory available for message
-   err_t = nfc_ndef_msg_encode( &NFC_NDEF_MSG(my_message),
+   err = nfc_ndef_msg_encode( &NFC_NDEF_MSG(my_message),
                                        buffer_for_message_2,
                                        &length);
 
@@ -144,8 +144,8 @@ The following code example shows how to encapsulate a message as payload for a r
    // create and initialize instance of nfc_ndef_record_desc_t
    NFC_NDEF_NESTED_NDEF_MSG_RECORD_DEF( compound_record,
                                         3,
-                                        sizeof(id_string),
                                         id_string,
+                                        sizeof(id_string),
                                         type_string,
                                         sizeof(type_string),
                                         &nested_message_desc );
@@ -161,7 +161,7 @@ API documentation
 NDEF messages
 =============
 
-| Header file: :file:`bm/nfc/ndef/msg.h`
+| Header file: :file:`include/bm/nfc/ndef/msg.h`
 | Source file: :file:`subsys/nfc/ndef/msg.c`
 
 :ref:`Custom NDEF messages API reference <nfc_custom_ndef_msg>`
@@ -171,7 +171,7 @@ NDEF messages
 NDEF records
 ============
 
-| Header file: :file:`bm/nfc/ndef/record.h`
+| Header file: :file:`include/bm/nfc/ndef/record.h`
 | Source file: :file:`subsys/nfc/ndef/record.c`
 
 :ref:`Custom NDEF records API reference <nfc_custom_ndef_record>`

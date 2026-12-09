@@ -102,6 +102,7 @@ Button 3:
 
 Security
 ********
+
 The sample integrates :ref:`lib_peer_manager` (backed by :ref:`lib_bm_zms` for persistent storage) to support pairing and bonding.
 
 The following security parameters are configured:
