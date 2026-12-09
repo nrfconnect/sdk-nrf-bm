@@ -100,8 +100,7 @@ SoftDevice Handler
 Boards
 ======
 
-* Added support for the following boards:
-  See :ref:`bm_software_maturity` for details.
+* Added support for the following boards (see :ref:`bm_software_maturity` for details):
 
    * PCA10184 (`nRF54LM20 DK`_)
    * PCA10188 (`nRF54LV10 DK`_)
@@ -185,9 +184,9 @@ Storage
      * The SoftDevice, RRAM, and native_sim backends to support the erase operation.
      * The :c:member:`bm_storage_info.erase_value` field from ``uint32_t`` to ``uint8_t``.
      * The SoftDevice backend to support chunking of write operations.
-     * The ``no_explicit_erase`` field in :c:struct:`bm_storage_info` by renaming it to ``is_erase_before_write`` to explicitly convey that the memory must be erased before it can be written to.
+     * The ``no_explicit_erase`` field in the :c:struct:`bm_storage_info` structure by renaming it to ``is_erase_before_write`` to explicitly convey that the memory must be erased before it can be written to.
      * The SoftDevice backend's :c:member:`bm_storage_info.program_unit` from 16 to 4 bytes, reflecting the true minimum programmable unit.
-     * The ``start_addr`` and ``end_addr`` fields in :c:struct:`bm_storage_config` and :c:struct:`bm_storage` by replacing them with by ``addr`` and ``size``.
+     * The ``start_addr`` and ``end_addr`` fields in the :c:struct:`bm_storage_config` and :c:struct:`bm_storage` structures by replacing them with ``addr`` and ``size``.
        The API now uses relative addressing (0-based offsets within the partition).
      * The :c:func:`bm_storage_write` and :c:func:`bm_storage_erase` functions to return ``-ENOMEM`` when out of memory, instead of ``-EIO``.
      * The :c:func:`bm_storage_read`, :c:func:`bm_storage_write`, and :c:func:`bm_storage_erase` functions to return ``-EINVAL`` on alignment errors, instead of ``-EFAULT``.
@@ -313,7 +312,7 @@ Bluetooth LE Services
 
 * Updated:
 
-  * The Bluetooth: Heart Rate Service Central (``ble_hrs_central``) by renaming it to the :ref:`lib_ble_service_hrs_client` sample.
+  * The Bluetooth: Heart Rate Service Central (``ble_hrs_central``) by renaming it to the :ref:`lib_ble_service_hrs_client` service.
   * All services to return errors from the SoftDevice directly.
 
 * Removed the BMS authorization code Kconfig options (:kconfig:option:`CONFIG_BLE_BMS_AUTHORIZATION_CODE` and :kconfig:option:`CONFIG_BLE_BMS_USE_AUTHORIZATION_CODE`) from the service library, as they are only used by the BMS sample.

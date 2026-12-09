@@ -25,11 +25,11 @@ This makes it suitable for product development using nRF54L15, nRF54L10, and nRF
 Added the following features as supported:
 
 * The S115 SoftDevice, which was part of |BMshort| v0.9.0 as experimental, is now supported.
-  For information about the qualification of this SoftDevice variant, refer to the `nRF54L15 Compatibility Matrix`_, or respective pages for nRF54L105 and nRF54L10.
+  For information about the qualification of this SoftDevice variant, refer to the `nRF54L15 Compatibility Matrix`_, or respective pages for nRF54L05 and nRF54L10 devices.
   Updates to the compatibility matrices will be published in the upcoming weeks.
 
 * The S145 SoftDevice, a new variant that enables central and multirole operation, has been added as supported.
-  For information about the qualification of this SoftDevice variant, refer to the `nRF54L15 Compatibility Matrix`_, or respective pages for nRF54L105 and nRF54L10.
+  For information about the qualification of this SoftDevice variant, refer to the `nRF54L15 Compatibility Matrix`_, or respective pages for nRF54L05 and nRF54L10 devices.
   Updates to the compatibility matrices will be published in the upcoming weeks.
 
 * MCUBoot (IRoT)/DFU:
