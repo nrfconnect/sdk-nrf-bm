@@ -23,11 +23,9 @@ Before you integrate a Soft Peripheral, make sure of the following:
 Project configuration
 *********************
 
-Enable the :kconfig:option:`CONFIG_BM_SOFTPERIPHERAL` Kconfig option to enable the Soft Peripheral subsystem in |BMshort|.
+To enable the Soft Peripheral subsystem in |BMshort|, enable one of the following Kconfig options to select the soft peripheral driver:
 
-Enable one of the following Kconfig options to select the soft peripheral driver:
-
-* :kconfig:option:`CONFIG_BM_SOFTPERIPHERAL_SCAN` Selects the sCAN driver for Controller Area Network
+* :kconfig:option:`CONFIG_BM_SOFTPERIPHERAL_SCAN` - Selects the sCAN driver for Controller Area Network
 * :kconfig:option:`CONFIG_BM_SOFTPERIPHERAL_SEMMC` - Selects the sEMMC driver for embedded Multimedia Card
 * :kconfig:option:`CONFIG_BM_SOFTPERIPHERAL_SQSPI` - Selects the sQSPI driver for Quad Serial Peripheral Interface
 

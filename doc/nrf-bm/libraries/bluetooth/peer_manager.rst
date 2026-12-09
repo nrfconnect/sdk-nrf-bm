@@ -31,7 +31,8 @@ See the ``ble_gap_sec_params_t`` structure for detailed information about the se
 You can also retrieve information about the level of security that is set on a specific link.
 To encrypt traffic on a link, the application must call the :c:func:`pm_conn_secure` function.
 Depending on the relationship with the peer and the configured security parameters, this function will establish an encrypted link.
-If a bond is established already, the stored encryption key is used. Otherwise, pairing is initiated.
+If a bond is established already, the stored encryption key is used.
+Otherwise, pairing is initiated.
 
 Managing peers
 ==============
@@ -99,7 +100,7 @@ In addition, the ID Manager creates and maintains allow lists.
 GATT Cache Manager
 ==================
 
-The GATT Cache Manager is composed by the submodules GATT Server Cache Manager and GATT Client Cache Manager.
+The GATT Cache Manager is composed of the submodules GATT Server Cache Manager and GATT Client Cache Manager.
 
 This module has three main tasks:
 
@@ -243,7 +244,7 @@ The following list shows the required security parameters for common use cases:
          .mitm = BLE_GAP_DEFAULT_MITM,
          .lesc = BLE_GAP_DEFAULT_LESC,
          .keypress = 0,
-         .io_caps = BLE_GAP_IO_CAPS_NONE
+         .io_caps = BLE_GAP_IO_CAPS_NONE,
          .oob = 0,
          .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
          .max_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
@@ -280,7 +281,7 @@ The following list shows the required security parameters for common use cases:
          .bond = 1,
          .mitm = BLE_GAP_DEFAULT_MITM,
          .lesc = BLE_GAP_DEFAULT_LESC,
-         .keypress = 0;
+         .keypress = 0,
          .io_caps = BLE_GAP_IO_CAPS_NONE,
          .oob = 1,
          .min_key_size = BLE_GAP_DEFAULT_KEY_SIZE,
@@ -328,7 +329,7 @@ The handlers can be provided to the :c:func:`pm_register` function directly, or 
       }
    }
 
-In central applications, to ensure authentication of the peer, it is strongly recommended to use the :c:func:`pm_handler_on_pm_evt` and :c:func:`pm_handler_disconnect_on_sec_failure` functions event handlers (as seen above).
+In central applications, to ensure authentication of the peer, it is strongly recommended to use the :c:func:`pm_handler_on_pm_evt` and :c:func:`pm_handler_disconnect_on_sec_failure` event handler functions.
 
 See the :file:`peer_manager_handler.c` source file for more examples of Peer Manager event handling.
 
@@ -338,7 +339,8 @@ Storing data
 The Peer Manager stores and retrieves data autonomously and does not require you to manually store any data.
 However, if you want to manually change, add, or remove data, the Peer Manager provides API functions to manipulate all data that is associated with its bonded peers.
 
-The data is stored in chunks. For example, all bonding data (keys and identities) is stored together.
+The data is stored in chunks.
+For example, all bonding data (keys and identities) is stored together.
 A chunk cannot be partially stored or updated, but each chunk can be stored or updated independently of the other chunks.
 The only restrictions are that there must always be valid bonding data for a peer in non-volatile storage and that there is only one instance of each chunk for each bonded peer.
 Two of the chunks, the remote GATT database and the application data, are not used internally by the Peer Manager.
@@ -446,11 +448,11 @@ This library has the following |BMshort| dependencies:
 * :ref:`lib_bm_timer` - :kconfig:option:`CONFIG_BM_TIMER`
 * :ref:`lib_bm_zms` - :kconfig:option:`CONFIG_BM_ZMS`
 
-LESC Dependencies
+LESC dependencies
 =================
 
 LE Secure Connections is an optional functionality of the Peer Manager and is disabled by default.
-However, if you want to use it, keep in mind that it depends on PSA Crypto to generate the Diffie-Helman key pair.
+However, if you want to use it, keep in mind that it depends on PSA Crypto to generate the Diffie-Hellman key pair.
 The following Kconfig options must be enabled to support LE Secure Connections:
 
 * :kconfig:option:`CONFIG_PSA_CRYPTO`
@@ -471,6 +473,6 @@ API documentation
 *****************
 
 | Header files: :file:`include/bm/bluetooth/peer_manager/`
-| Source files: :file:`lib/peer_manager/`
+| Source files: :file:`lib/bluetooth/peer_manager/`
 
 :ref:`Peer Manager API reference <api_peer_manager>`

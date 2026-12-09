@@ -16,7 +16,7 @@ Overview
 Before starting a discovery, you need to register the UUID of one or more services you want to discover.
 In addition, a GATT queue instance and a callback for handling discovery events must be set during initialization.
 
-On discovery start, the library does automatically the necessary SoftDevice calls and handles the necessary events from the SoftDevice to discover the registered services, their characteristics, and possible descriptors.
+On discovery start, the library automatically makes the necessary SoftDevice calls and handles the necessary events from the SoftDevice to discover the registered services, their characteristics, and possible descriptors.
 To automatically discover services, characteristics, and descriptors, the library calls the SoftDevice discovery functions in response to and based on the content of discovery response events received from the SoftDevice.
 Discovery results for each service will be queued up.
 Once the discovery has been attempted for all registered services, the queued results are dispatched to the callback one at a time.
@@ -29,8 +29,8 @@ Configuration
 To enable and configure the library, use the following Kconfig options:
 
 * :kconfig:option:`CONFIG_BLE_DB_DISCOVERY` - Enables the database discovery library.
-* :kconfig:option:`CONFIG_BLE_DB_DISCOVERY_SRV_DISC_START_HANDLE`- Sets the start value used during discovery.
-* :kconfig:option:`CONFIG_BLE_DB_DISCOVERY_MAX_SRV`- Sets the maximum number of service UUIDs that can be registered and subsequently discovered at a time and with one database discovery instance.
+* :kconfig:option:`CONFIG_BLE_DB_DISCOVERY_SRV_DISC_START_HANDLE` - Sets the start value used during discovery.
+* :kconfig:option:`CONFIG_BLE_DB_DISCOVERY_MAX_SRV` - Sets the maximum number of service UUIDs that can be registered and subsequently discovered at a time and with one database discovery instance.
 * :kconfig:option:`CONFIG_BLE_GATT_DB_MAX_CHARS` - Sets the maximum number of characteristics for each service that can be discovered.
 
 .. note::
@@ -53,7 +53,7 @@ This makes it possible to run discovery of the same services on different peers 
 You can use the :c:func:`ble_db_discovery_init` function to clear the registered service UUIDs.
 
 To start discovering a peer's database, you must use the :c:func:`ble_db_discovery_start` function with the connection handle of the peer device.
-For example, you can call the :c:func:`ble_db_discovery_start` function when the ble event :c:enum:`BLE_GAP_EVT_CONNECTED` event is triggered and use the connection handle from the event as the second argument in the :c:func:`ble_db_discovery_start` function.
+For example, you can call the :c:func:`ble_db_discovery_start` function when the :c:enum:`BLE_GAP_EVT_CONNECTED` Bluetooth LE event is triggered and use the connection handle from the event as the second argument in the :c:func:`ble_db_discovery_start` function.
 
 When the discovery procedure completes, an event of either type :c:enumerator:`BLE_DB_DISCOVERY_COMPLETE` or :c:enumerator:`BLE_DB_DISCOVERY_SRV_NOT_FOUND` is raised for each registered service UUID.
 An event of type :c:enumerator:`BLE_DB_DISCOVERY_COMPLETE` indicates that a service was found in the peer's database and the discovery result can be found by dereferencing the :c:member:`ble_db_discovery_evt.discovered_db` parameter.

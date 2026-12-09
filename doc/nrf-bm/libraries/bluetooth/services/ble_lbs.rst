@@ -29,7 +29,7 @@ Initialization
 
 The service instance is declared using the :c:macro:`BLE_LBS_DEF` macro, specifying the name of the instance.
 The service is initialized by calling the :c:func:`ble_lbs_init` function.
-See the :c:struct:`ble_lbs_config` struct for configuration details, in addition to the LBS specification.
+See the :c:struct:`ble_lbs_config` structure for configuration details, in addition to the LBS specification.
 
 Usage
 *****

@@ -91,7 +91,7 @@ API documentation
 Launch App messages
 ===================
 
-| Header file: :file:`bm/nfc/ndef/launchapp_msg.h`
+| Header file: :file:`include/bm/nfc/ndef/launchapp_msg.h`
 | Source file: :file:`subsys/nfc/ndef/launchapp_msg.c`
 
 :ref:`NDEF Launch App messages API reference <nfc_ndef_launchapp_msg>`
@@ -99,9 +99,9 @@ Launch App messages
 .. _nfc_launchapp_rec:
 
 Launch App records
-===================
+==================
 
-| Header file: :file:`bm/nfc/ndef/launchapp_rec.h`
+| Header file: :file:`include/bm/nfc/ndef/launchapp_rec.h`
 | Source file: :file:`subsys/nfc/ndef/launchapp_rec.c`
 
 :ref:`NDEF Launch App records API reference <nfc_ndef_launchapp_rec>`

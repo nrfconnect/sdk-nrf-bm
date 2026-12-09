@@ -65,7 +65,7 @@ You can test this sample by performing the following steps:
 
 1. Compile and program the application.
 #. Observe that the ``Buttons sample started`` message is printed.
-#. Observe that the ``Buttons sample initialized, press Button 3 to terminate`` message is printed.
+#. Observe that the ``Buttons sample initialized, press button 3 to terminate`` message is printed.
 #. Press the buttons on the development kit.
    Observe the application printing a message when the buttons are pressed.
-#. Press Button 3 on the development kit to terminate the application.
+#. Press **Button 3** on the development kit to terminate the application.

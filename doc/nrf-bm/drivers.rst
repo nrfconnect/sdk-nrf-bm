@@ -4,7 +4,7 @@ Drivers
 #######
 
 |BMlong| provides drivers for typical use cases with Nordic Semiconductor devices.
-This will mostly be more higher-level drivers and should be seen as a supplement to nrfx.
+These are mostly higher-level drivers that supplement nrfx.
 
 .. note::
 

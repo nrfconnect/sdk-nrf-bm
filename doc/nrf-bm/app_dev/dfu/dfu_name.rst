@@ -7,7 +7,7 @@ Setting up DFU Device Bluetooth name remotely
    The support for this feature is currently experimental.
 
 The Device Firmware Update (DFU) over Bluetooth® Low Energy in the single bank solution uses the loader application for firmware download support.
-The firmware loader is separate application to which the remote Bluetooth LE DFU client connects to perform the firmware update.
+The firmware loader is a separate application to which the remote Bluetooth LE DFU client connects to perform the firmware update.
 To identify the firmware loader application over Bluetooth LE, it uses a specific advertising name provided by the remote client to the application.
 
 You can configure the name at application runtime using the MCUmgr settings command group.
@@ -36,13 +36,13 @@ Board DTS setup for clipboard partition
 
 When using the :kconfig:option:`CONFIG_BM_FLAT_SETTINGS_BLUETOOTH_NAME` Kconfig option, the application and the firmware loader share the Bluetooth LE advertising name through an inter-application retention clipboard stored in SRAM.
 This feature involves the clipboard subsystem that is enabled through the :kconfig:option:`CONFIG_BM_FLAT_SETTINGS_BLUETOOTH_NAME` Kconfig option.
-The clipboard subsystem is assigned to a SRAM region using the devicetree chosen property ``ncsbm,clipboard-partition``.
+The clipboard subsystem is assigned to an SRAM region using the devicetree chosen property ``ncsbm,clipboard-partition``.
 A board target that enables this feature must define an SRAM memory region for the clipboard and expose it through that chosen property.
 
 Add the following to your board devicetree (for example, in the MCUboot variant DTS such as :file:`bm_nrf54ls05dk_nrf54ls05b_cpuapp_s115_softdevice_mcuboot.dts`):
 
 * A node with ``compatible`` set to ``"zephyr,memory-region"`` and ``"mmio-sram"``.
-   The build system generates a linker section for any node with ``"zephyr,memory-region"``, so the region is reserved and excluded from the default SRAM allocation.
+  The build system generates a linker section for any node with ``"zephyr,memory-region"``, so the region is reserved and excluded from the default SRAM allocation.
 
 * The chosen property ``ncsbm,clipboard-partition`` set to a phandle of that node.
 

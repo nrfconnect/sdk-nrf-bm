@@ -51,7 +51,7 @@ API documentation
 Connection Handover records
 ===========================
 
-| Header file: :file:`bm/nfc/ndef/ch.h`
+| Header file: :file:`include/bm/nfc/ndef/ch.h`
 | Source file: :file:`subsys/nfc/ndef/ch.c`
 
 :ref:`Connection Handover records <nfc_ndef_ch_rec>`
@@ -61,7 +61,7 @@ Connection Handover records
 Connection Handover messages
 ============================
 
-| Header file: :file:`bm/nfc/ndef/ch_msg.h`
+| Header file: :file:`include/bm/nfc/ndef/ch_msg.h`
 | Source file: :file:`subsys/nfc/ndef/ch_msg.c`
 
 :ref:`Connection Handover messages <nfc_ndef_ch_msg>`

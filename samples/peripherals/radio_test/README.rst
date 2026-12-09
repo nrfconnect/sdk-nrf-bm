@@ -1,13 +1,13 @@
 .. _radio_test:
 
 Radio test
-########################
+##########
 
 .. contents::
    :local:
    :depth: 2
 
-The Radio test sample demonstrates how to configure the 2.4 GHz short-range radio (Bluetooth® LE, IEEE 802.15.4 and proprietary) in a specific mode and then test its performance.
+The Radio test sample demonstrates how to configure the 2.4 GHz short-range radio (Bluetooth® LE, IEEE 802.15.4, and proprietary) in a specific mode and then test its performance.
 The sample provides a set of predefined commands that allow you to configure the radio in three modes:
 
 * Constant RX or TX carrier
@@ -40,8 +40,8 @@ The sample supports the following development kits:
 
 The sample also requires one of the following testing devices:
 
-  * Another development kit with the same sample.
-  * Another development kit connected to a PC with the `RSSI Viewer app`_ (available in the `nRF Connect for Desktop`_).
+* Another development kit with the same sample.
+* Another development kit connected to a PC with the `RSSI Viewer app`_ (available in `nRF Connect for Desktop`_).
 
 .. note::
    You can perform the radio test also using a spectrum analyzer.

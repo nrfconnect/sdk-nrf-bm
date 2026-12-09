@@ -13,7 +13,7 @@ Project files
 In nRF5, project files are tightly coupled with the SDK directory structure.
 
 Typically, projects are placed inside the :file:`examples` folder within the SDK and include header files, source files, and pre-built libraries in defined locations within the SDK.
-These projects rely on embedded IDEs project files, such Keil µVision or IAR, or GNU Makefiles, which all have very limited dependency management.
+These projects rely on embedded IDE project files, such as Keil µVision or IAR, or GNU Makefiles, which all have very limited dependency management.
 Developers have to manually handle their project dependencies, adding libraries and their relative headers to their project by navigating the IDE’s menu, which can be tedious for large projects.
 
 In an nRF5 SDK project, project configuration is achieved through the :file:`sdk_config.h` file, which sets the configuration options present in the nRF5 SDK that are applicable to a given project.
@@ -66,7 +66,7 @@ The entries in the :file:`prj.conf` file are referred to as **Kconfig options**.
 Unlike the :file:`sdk_config.h` file that lists all the configuration options relevant for an application, even those whose values are unchanged from defaults, the :file:`prj.conf` file only contains entries whose values must be manually set or to override the default.
 
 The configuration options whose values are left as default are not present in that file, although when a project is built, a file containing all configuration options pertaining to the application (called :file:`autoconf.h`) is created in the background.
-The build system and the |nRFVSC| extension both provide a way to conveniently browse and search all available project options and inspect their dependencies and read their help text (menuconfig/extension).
+The build system and the |nRFVSC| both provide a way to browse and search all available project options and inspect their dependencies and read their help text (menuconfig/extension).
 
 There is no distinction or taxonomy between Kconfig options that are applicable to regular |NCS| only and those that are only applicable to |BMlong|.
 Kconfig options that are applicable to the current application are shown and are selectable, while others are not.
@@ -89,7 +89,7 @@ These can be edited in the board files, or applied to existing boards as **overl
 
 .. _nrf5_bm_migration_nvm:
 
-Non-volatile Memory (NVM)
+Non-volatile memory (NVM)
 *************************
 
 The nRF51 and nRF52 devices supported by the nRF5 SDK utilized flash memory as their non-volatile memory (NVM) technology for storing program code and data.
@@ -136,7 +136,7 @@ The Bluetooth LE services currently offered in |BMshort| are the following:
 
 Utility libraries for Bluetooth LE are available in |BMshort|, though their collection may not be as complete, and their functionality and API may be slightly different than their respective nRF5 implementation.
 
-See table below for a summary of supported libraries.
+See the following table for a summary of supported libraries:
 
 .. list-table:: Supported libraries
    :header-rows: 1
@@ -238,7 +238,7 @@ This setup was crucial for the device's booting process and interrupt handling.
 In contrast, in the |BMshort| environment, the SoftDevice is treated more like a peripheral driver that is initialized by the application.
 The MBR is no longer used, and the SoftDevice is now located at the top of the memory.
 
-Interrupt Handling
+Interrupt handling
 ==================
 
 The responsibility for interrupt handling has shifted in |BMshort| - the application must now manage interrupts and forward them to the SoftDevice as needed.
@@ -254,7 +254,7 @@ Regarding other utility libraries unrelated to Bluetooth LE, like ``app_timer``,
 Although sometimes a pattern can emerge on how to port from one to the other, no general rule is available and this must be done on a case-by-case basis.
 This is due to several factors, including:
 
-* Large number of libraries, with a mix of naming schemes such as ``ble_`` , ``nrf_``, no prefix.
+* Large number of libraries, with a mix of naming schemes such as ``ble_``, ``nrf_``, or no prefix.
 * Large set of API, developed over the course of several years with little overall consistency with regards to error spaces, asynchronous events.
 * Different project configuration mechanism, inherently affecting how libraries are configured.
 * Different coding standard in the |NCS| (for example, limited use of ``typedef``).
@@ -303,9 +303,9 @@ The following diagram shows the mapping of memory partitions in an nRF5 solution
 
 For more details about the two solutions, see `nRF5 SDK DFU memory layout`_ and |BMshort| :ref:`dfu_memory_partitioning`.
 
-Like the nRF5 SDK, the Bare Metal also supports single-bank DFU updates, as well as updates to the SoftDevice and the firmware loader.
+Like the nRF5 SDK, |BMshort| also supports single-bank DFU updates, as well as updates to the SoftDevice and the firmware loader.
 
-Bootloader Changes
+Bootloader changes
 ==================
 
 In the nRF5 SDK, the boot process involved two main components: the Master Boot Record (MBR), delivered with the SoftDevice, and the nRF5 Bootloader.
@@ -329,13 +329,13 @@ The process for updating the SoftDevice and the firmware loader is similar in bo
 The key difference lies in how the update is moved from temporary storage to the correct partition.
 In the nRF5 SDK, this copy functionality was managed by the MBR, whereas in |BMshort|, it is handled by an installer image that is downloaded along with the new update.
 
-Protocol Changes
+Protocol changes
 ================
 
 The protocol used to upload new images to the device has also changed.
 The previous nRF5 SDK solution utilized a Nordic proprietary DFU protocol, while |BMshort| adopts the `MCUmgr SMP protocol`_, which is also used in the |NCS|.
 
-Tool Compatibility
+Tool compatibility
 ==================
 
 The desktop and mobile tools available for the |NCS| are also compatible with the |BMshort| solution.

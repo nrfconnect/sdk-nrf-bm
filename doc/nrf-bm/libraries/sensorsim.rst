@@ -21,7 +21,7 @@ Initialization
 ==============
 
 To initialize a sensor simulator instance, use the :c:func:`sensorsim_init` function.
-The function requires providing a configuration for the minimal, maximum, and starting values, as well as the increment between each measurement.
+The function requires providing a configuration for the minimum, maximum, and starting values, as well as the increment between each measurement.
 
 For details on the configuration parameters, see the :c:struct:`sensorsim_cfg` structure.
 

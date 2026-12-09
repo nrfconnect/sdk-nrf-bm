@@ -159,7 +159,7 @@ This sample can be found under :file:`samples/bluetooth/ble_pwr_profiling/` in t
 For details on how to create, configure, and program a sample, see :ref:`getting_started_with_the_samples`.
 
 .. note::
-   The sample has logging disabled as default.
+   The sample has logging disabled by default.
    To enable terminal messages (at the cost of a small increase in power consumption), enable the following Kconfig options:
 
    * :kconfig:option:`CONFIG_LOG`

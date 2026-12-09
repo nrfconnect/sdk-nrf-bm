@@ -53,7 +53,7 @@ API documentation
 URI messages
 ============
 
-| Header file: :file:`bm/nfc/ndef/uri_msg.h`
+| Header file: :file:`include/bm/nfc/ndef/uri_msg.h`
 | Source file: :file:`subsys/nfc/ndef/uri_msg.c`
 
 :ref:`NDEF URI messages API reference <nfc_ndef_uri_msg>`
@@ -63,7 +63,7 @@ URI messages
 URI records
 ===========
 
-| Header file: :file:`bm/nfc/ndef/uri_rec.h`
+| Header file: :file:`include/bm/nfc/ndef/uri_rec.h`
 | Source file: :file:`subsys/nfc/ndef/uri_rec.c`
 
 :ref:`NDEF URI records API reference <nfc_ndef_uri_rec>`

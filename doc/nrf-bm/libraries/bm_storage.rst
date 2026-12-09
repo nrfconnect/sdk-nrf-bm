@@ -1,6 +1,6 @@
 .. _lib_storage:
 
-Storage Library
+Storage library
 ###############
 
 .. contents::
@@ -23,28 +23,30 @@ Set the :kconfig:option:`CONFIG_BM_STORAGE` Kconfig option to enable the library
 
 Select a storage backend by enabling one of the following Kconfig options:
 
-* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_RRAM` – RRAM backend. The events reported are synchronous.
-* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD` – SoftDevice backend. The events reported are asynchronous.
+* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_RRAM` - RRAM backend.
+  The events reported are synchronous.
+* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD` - SoftDevice backend.
+  The events reported are asynchronous.
 
 The selected backend's API instance is made available through the :file:`include/bm/storage/bm_storage_backends.h` header, which is included transitively by :file:`include/bm/storage/bm_storage.h`.
 
 SoftDevice backend options:
 
-* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD_QUEUE_SIZE` – Queue size for pending operations.
-* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD_MAX_RETRIES` – Maximum retries if the SoftDevice is busy.
+* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD_QUEUE_SIZE` - Queue size for pending operations.
+* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD_MAX_RETRIES` - Maximum retries if the SoftDevice is busy.
 * :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD_MAX_WRITE_SIZE` - Maximum number of bytes to write in a single call to ``sd_flash_write()``.
-* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD_ERASE_BLOCKS` – Batch erase operations up to ``_MAX_WRITE_SIZE`` bytes at once.
+* :kconfig:option:`CONFIG_BM_STORAGE_BACKEND_SD_ERASE_BLOCKS` - Batch erase operations up to ``_MAX_WRITE_SIZE`` bytes at once.
 
 Initialization
 ==============
 
 Each storage instance is represented by a :c:struct:`bm_storage` structure.
 
-To initialize a storage instance, use the :c:func:`bm_storage_init` function, providing a configuration struct :c:struct:`bm_storage_config` with the following information:
+To initialize a storage instance, use the :c:func:`bm_storage_init` function, providing a configuration structure :c:struct:`bm_storage_config` with the following information:
 
-* :c:member:`bm_storage_config.evt_handler` – Event callback.
-* :c:member:`bm_storage_config.api` – Backend API implementation (for example, ``&bm_storage_sd_api`` or ``&bm_storage_rram_api``).
-* :c:member:`bm_storage_config.addr` and :c:member:`bm_storage_config.size` – Partition starting address and size.
+* :c:member:`bm_storage_config.evt_handler` - Event callback.
+* :c:member:`bm_storage_config.api` - Backend API implementation (for example, ``&bm_storage_sd_api`` or ``&bm_storage_rram_api``).
+* :c:member:`bm_storage_config.addr` and :c:member:`bm_storage_config.size` - Partition starting address and size.
 
 The following example shows how to initialize a storage instance with a backend API:
 
@@ -104,7 +106,7 @@ The completion of the operation is reported by the :c:enumerator:`BM_STORAGE_EVT
    Erase operations must start at an address aligned by the erase unit and use a length that is a multiple of this value.
    The erase unit is reported by :c:member:`bm_storage_info.erase_unit`.
 
-When the erase operation is not supported by the hardware, the backend will emulate it by writing the memory’s erased value to the NVM area.
+When the erase operation is not supported by the hardware, the backend will emulate it by writing the memory's erased value to the NVM area.
 If the erase operation is emulated, the alignment requirements are the same as those for the write operation.
 
 Busy state
@@ -117,8 +119,8 @@ Events
 
 The following events may be reported to the user callback:
 
-* :c:enumerator:`BM_STORAGE_EVT_WRITE_RESULT` – Write operation completed.
-* :c:enumerator:`BM_STORAGE_EVT_ERASE_RESULT` – Erase operation completed.
+* :c:enumerator:`BM_STORAGE_EVT_WRITE_RESULT` - Write operation completed.
+* :c:enumerator:`BM_STORAGE_EVT_ERASE_RESULT` - Erase operation completed.
 
 Each event includes the result code, information about the address range of the associated operation, and whether the operation is synchronous or asynchronous.
 
@@ -153,14 +155,14 @@ Dependencies
 
 Optional dependencies:
 
-* :kconfig:option:`CONFIG_BM_SCHEDULER` – Enables deferral of synchronous events to the main thread context.
-  See :ref:`Event deferral <lib_storage>`.
+* :kconfig:option:`CONFIG_BM_SCHEDULER` - Enables deferral of synchronous events to the main thread context.
+  See `Event deferral`_.
 
 API documentation
 *****************
 
 | Header file: :file:`include/bm/storage/bm_storage.h`
 | Header file: :file:`include/bm/storage/bm_storage_backends.h`
-| Source files: :file:`lib/bm_storage/`
+| Source files: :file:`subsys/storage/bm_storage/`
 
 :ref:`Storage library API reference <api_storage>`

@@ -16,8 +16,8 @@ The nrfx source code is located in :file:`../modules/hal/nordic/nrfx`.
 
 To include and start using the nrfx driver:
 
- * Include the interface file, like :file:`#include <nrfx_spim.h>` for the SPI Master driver.
- * Start adding code in your application to set up, initialize, and start using the driver.
+* Include the interface file, like :file:`#include <nrfx_spim.h>` for the SPI Master driver.
+* Start adding code in your application to set up, initialize, and start using the driver.
 
 To start interacting directly with a peripheral through the register interface:
 

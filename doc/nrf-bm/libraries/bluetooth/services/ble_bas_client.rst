@@ -38,7 +38,7 @@ The application must call the :c:func:`ble_bas_client_handles_assign` function t
 Upon Battery Service discovery, the application can call the :c:func:`ble_bas_client_bl_notif_enable` function to request the peer to start sending Battery Level Measurement notifications.
 
 Events from the service are forwarded through the event handler specified during initialization.
-For a full list of events see the :c:enum:`ble_bas_client_evt_type` enumeration.
+For a full list of events, see the :c:enum:`ble_bas_client_evt_type` enumeration.
 
 The application can read the battery level of the connected device by calling the :c:func:`ble_bas_client_bl_read` function.
 

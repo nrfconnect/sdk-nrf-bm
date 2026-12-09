@@ -37,7 +37,7 @@ Overview
 
 The sample initializes the **SPIM** and **SPIS** instances with the pins configured in the :file:`board-config.h` header.
 When **Button 2** is pressed, a configurable string (:kconfig:option:`CONFIG_SAMPLE_SPI_MSG`) is sent from the local SPI controller to a connected SPI target.
-The local SPI target receives data from a connected SPI controller, logs the received data and toggles **LED 2**.
+The local SPI target receives data from a connected SPI controller, logs the received data, and toggles **LED 2**.
 
 Wiring
 ******

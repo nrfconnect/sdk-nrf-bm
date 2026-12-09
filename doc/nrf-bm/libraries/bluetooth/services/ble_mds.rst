@@ -27,7 +27,8 @@ The service exposes the following characteristics:
 
 Supported Features (read)
    16-bit UUID ``0x0001``, :c:macro:`BLE_UUID_MDS_SUPPORTED_FEATURES_CHAR`.
-   Reserved for future use. Currently returns ``0x00``.
+   Reserved for future use.
+   Currently returns ``0x00``.
 
 Device Identifier (read)
    16-bit UUID ``0x0002``, :c:macro:`BLE_UUID_MDS_DEVICE_IDENTIFIER_CHAR`.
@@ -49,7 +50,7 @@ Data Export (write + notify)
 The service reads static upload metadata from the Memfault SDK at init time.
 Chunk export is driven by the application: call :c:func:`ble_mds_process` from the main loop to pull data from the Memfault packetizer and send notifications when a gateway has subscribed and enabled streaming.
 
-SoftDevice BLE events are handled through the observer registered by :c:macro:`BLE_MDS_DEF`.
+SoftDevice Bluetooth LE events are handled through the observer registered by :c:macro:`BLE_MDS_DEF`.
 Heavy Memfault work (packetizer reads and notifications) is intentionally deferred to :c:func:`ble_mds_process` so it runs in main-loop context.
 See :ref:`memfault_bm` for Memfault usage rules on bare metal.
 
@@ -90,7 +91,7 @@ Initialization
 ==============
 
 The service instance is declared using the :c:macro:`BLE_MDS_DEF` macro, specifying the name of the instance.
-The macro also registers a SoftDevice BLE observer for the instance.
+The macro also registers a SoftDevice Bluetooth LE observer for the instance.
 
 The service is initialized by calling the :c:func:`ble_mds_init` function.
 Use :c:macro:`BLE_MDS_CONFIG_SEC_MODE_DEFAULT` or populate :c:struct:`ble_mds_config` to set GATT security requirements for each characteristic.

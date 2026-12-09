@@ -22,7 +22,7 @@ For details, see `UI overview`_.
 * Select which target (DK) to program.
 
   In case there is only one DK connected, only that one will be flashed.
-  In case you have more than one DK connected, you will be promted and can select one or multiple DKs to be flashed.
+  In case you have more than one DK connected, you will be prompted and can select one or multiple DKs to be flashed.
 
 Special cases
 *************

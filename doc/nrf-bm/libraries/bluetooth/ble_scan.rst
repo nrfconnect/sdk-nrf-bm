@@ -19,7 +19,7 @@ You can configure this library in one of the following modes:
 * Simple mode without using filters or the allow list.
 * Advanced mode that allows you to use advanced filters and the allow list.
 
-The library can automatically establish a connection on a filter match or when identifying an allow listed device.
+The library can automatically establish a connection on a filter match or when identifying an allow-listed device.
 
 The library registers as a Bluetooth LE event observer using the :c:macro:`NRF_SDH_BLE_OBSERVER` macro and handles the relevant Bluetooth LE events from the SoftDevice.
 
@@ -51,7 +51,7 @@ The library provides the following Kconfig configuration options:
 * :kconfig:option:`CONFIG_BLE_SCAN_MIN_CONNECTION_INTERVAL` - Default minimum connection interval in units of 1.25 ms, for new connections initiated with this library.
 * :kconfig:option:`CONFIG_BLE_SCAN_MAX_CONNECTION_INTERVAL` - Default maximum connection interval in units of 1.25 ms, for new connections initiated with this library.
 * :kconfig:option:`CONFIG_BLE_SCAN_PERIPHERAL_LATENCY` - Default peripheral latency in number of connection events, for new connections initiated with this library.
-* :kconfig:option:`CONFIG_BLE_SCAN_SUPERVISION_TIMEOUT` - Default supervision time-out in units of 10 ms, for new connections initiated with this library.
+* :kconfig:option:`CONFIG_BLE_SCAN_SUPERVISION_TIMEOUT` - Default supervision timeout in units of 10 ms, for new connections initiated with this library.
 
 Initialization
 ==============
@@ -160,24 +160,24 @@ An advertising packet from an allow-listed device generates a :c:enumerator:`BLE
 Filters
 =======
 
-The library can set scanning filters of different type and mode.
+The library can set scanning filters of different types and modes.
 When a filter is matched, it generates an :c:enumerator:`BLE_SCAN_EVT_FILTER_MATCH` event to the main application.
 If the filter matching is enabled and no filter is matched, an :c:enumerator:`BLE_SCAN_EVT_NOT_FOUND` event is generated.
 
 The available filter types are:
 
 * Name - Filter set to the target name.
-   The maximum length of the name corresponds to :kconfig:option:`CONFIG_BLE_SCAN_NAME_MAX_LEN`, including NULL-termination.
-   The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_NAME_COUNT`.
+  The maximum length of the name corresponds to :kconfig:option:`CONFIG_BLE_SCAN_NAME_MAX_LEN`, including NULL-termination.
+  The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_NAME_COUNT`.
 * Short name - Filter set to the short target name.
-   The maximum length of the name corresponds to :kconfig:option:`CONFIG_BLE_SCAN_SHORT_NAME_MAX_LEN`, including NULL-termination.
-   The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_SHORT_NAME_COUNT`.
+  The maximum length of the name corresponds to :kconfig:option:`CONFIG_BLE_SCAN_SHORT_NAME_MAX_LEN`, including NULL-termination.
+  The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_SHORT_NAME_COUNT`.
 * Address - Filter set to the target address.
-   The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_ADDRESS_COUNT`.
+  The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_ADDRESS_COUNT`.
 * UUID - Filter set to the target UUID.
-   The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_UUID_COUNT`.
+  The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_UUID_COUNT`.
 * Appearance - Filter set to the target appearance.
-   The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_APPEARANCE_COUNT`.
+  The maximum number of filters of this type corresponds to :kconfig:option:`CONFIG_BLE_SCAN_APPEARANCE_COUNT`.
 
 The following two filter modes are available:
 
@@ -220,15 +220,15 @@ Example code:
    }
 
    /* Add address to scan filter */
-	nrf_err = ble_scan_filter_add(&ble_scan, BLE_SCAN_ADDR_FILTER, &filter_data);
+   nrf_err = ble_scan_filter_add(&ble_scan, BLE_SCAN_ADDR_FILTER, &filter_data);
    if (nrf_err) {
            LOG_ERR("Failed to add address scan filter, nrf_error %#x", nrf_err);
    }
 
    /* Add name to scan filter */
    filter_data.name_filter.name = "my_device";
-	nrf_err = ble_scan_filter_add(&ble_scan, BLE_SCAN_NAME_FILTER, &filter_data);
-	if (nrf_err) {
+   nrf_err = ble_scan_filter_add(&ble_scan, BLE_SCAN_NAME_FILTER, &filter_data);
+   if (nrf_err) {
            LOG_ERR("Failed to add name scan filter, nrf_error %#x", nrf_err);
    }
 
@@ -238,7 +238,7 @@ Example code:
            LOG_ERR("Failed to start scan, nrf_error %#x", nrf_err);
    }
 
-   /* Start scanning */
+   /* Stop scanning */
    ble_scan_stop(&ble_scan);
 
    /* Disable filters */

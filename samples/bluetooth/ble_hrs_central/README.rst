@@ -98,5 +98,5 @@ Complete the following steps to test the sample:
 #. In the Serial Terminal, observe that the ``BLE HRS Central sample initialized`` message is printed.
 #. Program the other development kit with the :ref:`ble_hrs_sample` sample and reset it.
 #. Observe that the ``Scan filter match`` message is printed, followed by ``Connecting to target`` and ``Connected``.
-#. Observe that the ``Heart rate service discovered.`` message is printed.
+#. Observe that the ``Heart rate service discovered`` message is printed.
 #. Observe that the device starts receiving heart rate and battery level measurement notifications.

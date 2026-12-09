@@ -110,7 +110,7 @@ You can test the sample in two ways, depending on the selected UART configuratio
 
       1. Build the sample with the LPUARTE configuration by adding the extra Kconfig fragment :file:`lpuarte.conf`.
       #. Flash the sample to your device.
-      #. Connect the pins as described below, as defined in the boards :file:`board-config.h` header.
+      #. Connect the pins as described below, as defined in the board's :file:`board-config.h` header.
 
          .. include:: /includes/lpuarte_board_connections.txt
 

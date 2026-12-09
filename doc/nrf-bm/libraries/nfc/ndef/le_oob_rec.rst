@@ -32,7 +32,7 @@ The Bluetooth LE OOB record is used in the :ref:`peripheral_nfc_pairing_sample` 
 API documentation
 *****************
 
-| Header file: :file:`bm/nfc/ndef/le_oob_rec.h`
+| Header file: :file:`include/bm/nfc/ndef/le_oob_rec.h`
 | Source file: :file:`subsys/nfc/ndef/le_oob_rec.c`
 
 :ref:`LE OOB records <nfc_ndef_le_oob_rec>`

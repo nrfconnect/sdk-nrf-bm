@@ -33,7 +33,7 @@ Initialization
 
 The service instance is declared using the :c:macro:`BLE_HRS_DEF` macro, specifying the name of the instance.
 The service is initialized by calling the :c:func:`ble_hrs_init` function.
-See the :c:struct:`ble_hrs_config` struct for configuration details, in addition to the HRS specification.
+See the :c:struct:`ble_hrs_config` structure for configuration details, in addition to the HRS specification.
 
 Usage
 *****
@@ -45,7 +45,7 @@ The :c:func:`ble_hrs_conn_params_evt` function must be called on :ref:`lib_ble_c
 The application can send heart rate measurements by calling the :c:func:`ble_hrs_heart_rate_measurement_send` function.
 This requires notifications to be enabled.
 
-The :c:func:`ble_hrs_rr_interval_add` function can be called to add a RR Interval measurement to the RR Interval buffer.
+The :c:func:`ble_hrs_rr_interval_add` function can be called to add an RR Interval measurement to the RR Interval buffer.
 Use the :c:func:`ble_hrs_rr_interval_buffer_is_full` function to check if the RR Interval buffer is full.
 
 The state of the sensor contact supported bit and sensor contact detected bit can be set by calling the :c:func:`ble_hrs_sensor_contact_supported_set` and :c:func:`ble_hrs_sensor_contact_detected_update` functions, respectively.

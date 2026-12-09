@@ -15,7 +15,7 @@ It provides core functionality such as:
 * Managing SoftDevice state changes (enabling/disabling).
 * Retrieving and forwarding SoftDevice events to different parts of the application.
 * Simplifying SoftDevice and Bluetooth LE configuration and initialization.
-* Provide a default behavior on SoftDevice fault.
+* Providing a default behavior on SoftDevice fault.
 
 Interrupt configuration
 =======================
@@ -142,7 +142,7 @@ The following Kconfig options control how often the internal oscillator is calib
   This lets the SoftDevice start the crystal oscillator early enough to be ready before a radio event.
 
 Bluetooth configuration
-========================
+=======================
 
 The SoftDevice handler has several Kconfig options to control the Bluetooth LE configuration passed to the :c:func:`sd_ble_cfg_set` function.
 These Kconfig options are used automatically when you enable the Bluetooth LE stack by calling the :c:func:`nrf_sdh_ble_enable` function, which applies each configuration with the :c:func:`sd_ble_cfg_set` function and then enables the stack by calling the :c:func:`sd_ble_enable` function.
@@ -252,7 +252,7 @@ A state observer receives the following events related to the SoftDevice state:
 
 * :c:enumerator:`NRF_SDH_STATE_EVT_ENABLE_PREPARE` - SoftDevice is going to be enabled.
 * :c:enumerator:`NRF_SDH_STATE_EVT_ENABLED` - SoftDevice is enabled.
-* :c:enumerator:`NRF_SDH_STATE_EVT_BLE_ENABLED` -  Bluetooth is enabled.
+* :c:enumerator:`NRF_SDH_STATE_EVT_BLE_ENABLED` - Bluetooth is enabled.
 * :c:enumerator:`NRF_SDH_STATE_EVT_DISABLE_PREPARE` - SoftDevice is going to be disabled.
 * :c:enumerator:`NRF_SDH_STATE_EVT_DISABLED` - SoftDevice is disabled.
 
@@ -365,10 +365,10 @@ Debugging
 =========
 
 The SoftDevice handler can produce diagnostic output to help you inspect events and debug issues.
-The Kconfig options controlling this output are described in :ref:`nrf_sdh_logging_diagnostics` section.
+The Kconfig options controlling this output are described in the :ref:`nrf_sdh_logging_diagnostics` section.
 
 Converting events to readable strings
---------------------------------------
+-------------------------------------
 
 Requires :kconfig:option:`CONFIG_NRF_SDH_STR_TABLES` (enabled by default).
 Use the :c:func:`nrf_sdh_ble_evt_to_str` and :c:func:`nrf_sdh_soc_evt_to_str` functions inside your Bluetooth and SoC observers to log human-readable event names:
@@ -386,7 +386,7 @@ Use the :c:func:`nrf_sdh_ble_evt_to_str` and :c:func:`nrf_sdh_soc_evt_to_str` fu
    }
 
 Adjusting the log level
-------------------------
+-----------------------
 
 The SoftDevice handler uses the standard logging module, so you can control how much it logs using the :kconfig:option:`CONFIG_NRF_SDH_LOG_LEVEL` Kconfig option.
 

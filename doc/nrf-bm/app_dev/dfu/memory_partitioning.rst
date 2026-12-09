@@ -1,6 +1,6 @@
 .. _dfu_memory_partitioning:
 
-Memory Partitioning for DFU
+Memory partitioning for DFU
 ###########################
 
 In order to successfully run the DFU process, the memory of the device must be first correctly partitioned to accommodate all required components.
@@ -53,7 +53,7 @@ Configuring MCUboot to be IRoT
 
 Configuring MCUboot to act as Immutable Root of Trust (IRoT) is done using the immutable boot region configuration register ``UICR.BOOTCONF``.
 By default, this functionality is disabled, but it can be enabled with the :kconfig:option:`SB_CONFIG_BM_BOOT_BOOTCONF_LOCK_WRITES` sysbuild Kconfig option.
-This is done by by creating a :file:`sysbuild.conf` file in the project's root folder and including ``SB_CONFIG_BM_BOOT_BOOTCONF_LOCK_WRITES=y``.
+This is done by creating a :file:`sysbuild.conf` file in the project's root folder and including ``SB_CONFIG_BM_BOOT_BOOTCONF_LOCK_WRITES=y``.
 
 Enabling this option sets the ``EXECUTE``, ``READ``, ``SECURE``, and ``LOCK`` bits in the ``UICR.BOOTCONF`` register and sets the ``UICR.BOOTCONF.SIZE`` to the size of the ``boot_partition`` from the board files.
 This enables write protection on the bootloader region and locks down the configuration registers for the immutable boot region.
@@ -62,7 +62,7 @@ Programming
 ===========
 
 With IRoT enabled, you must run an Erase All before programming certain parts of the memory.
-In |nRFVSC|, this is done by using the :guilabel:`Erase and Flash to Board` option, or, alternatively, by using  the ``west flash`` command with the ``--erase`` or ``--recover`` arguments.
+In |nRFVSC|, this is done by using the :guilabel:`Erase and Flash to Board` option, or, alternatively, by using the ``west flash`` command with the ``--erase`` or ``--recover`` arguments.
 
 When IRoT is established, the device is blocked from performing write operations on the ``boot_partition`` without performing an erase all operation.
 All other regions are open and can be programmed just like before the IRoT was established.
@@ -88,7 +88,7 @@ This metadata is crucial for the validation of the firmware image:
 Vector table alignment
 **********************
 
-For images that are run as a *main application* that has its own interrupt vector table there is an `Vector table requirement`_ on how to place the interrupt vector table in memory.
+For images that are run as a *main application* that has its own interrupt vector table, there is a `Vector table requirement`_ on how to place the interrupt vector table in memory.
 The table must be placed starting at the 2 kB boundary.
 An example of such images are application and firmware loader.
 The SoftDevice is not affected by this requirement.

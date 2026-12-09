@@ -45,7 +45,7 @@ Dependencies
 This library has the following |BMshort| dependencies:
 
 * SoftDevice (central role) - :kconfig:option:`CONFIG_SOFTDEVICE_CENTRAL`
-* :ref:`lib_nrf_sdh` (BLE) - :kconfig:option:`CONFIG_NRF_SDH_BLE`
+* :ref:`lib_nrf_sdh` (Bluetooth LE) - :kconfig:option:`CONFIG_NRF_SDH_BLE`
 * :ref:`lib_ble_db_discovery` - :kconfig:option:`CONFIG_BLE_DB_DISCOVERY`
 * :ref:`lib_ble_gatt_queue` - :kconfig:option:`CONFIG_BLE_GATT_QUEUE`
 

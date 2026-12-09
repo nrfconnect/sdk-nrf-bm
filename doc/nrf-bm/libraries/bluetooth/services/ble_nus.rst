@@ -26,7 +26,7 @@ Initialization
 
 The service instance is declared using the :c:macro:`BLE_NUS_DEF` macro, specifying the name of the instance.
 The service is initialized by calling the :c:func:`ble_nus_init` function.
-See the :c:struct:`ble_nus_config` struct for configuration details.
+See the :c:struct:`ble_nus_config` structure for configuration details.
 
 Usage
 *****

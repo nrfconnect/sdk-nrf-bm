@@ -36,7 +36,7 @@ Initialization
 To initialize an instance of the module, call the :c:func:`ble_qwr_init` function.
 
 You must provide a configuration structure that includes an event handler and a data buffer.
-Without a buffer, the library cannot store received data and will reject Queued Writes requests.
+Without a buffer, the library cannot store received data and will reject Queued Write requests.
 
 After initialization, call the :c:func:`ble_qwr_attr_register` function repeatedly to register each characteristic attribute for which you want to enable Queued Writes.
 Attributes are identified by their handles.
