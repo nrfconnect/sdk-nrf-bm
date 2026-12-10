@@ -129,9 +129,9 @@ The following table indicates the software maturity levels of the support for ea
      - Supported
      - Experimental
      - Supported
-     - Experimental
-     - Experimental
-     - Experimental
+     - Supported
+     - Supported
+     - Supported
    * - **NFC**
      - Supported
      - Supported
@@ -180,18 +180,18 @@ The following table indicates SoftDevice compatibility per SoC:
      - Supported
      - Experimental
      - Supported
-     - Experimental
-     - Experimental
-     - Experimental
+     - Supported
+     - Supported
+     - Supported
    * - **SoftDevice S145**
      - Supported
      - Supported
      - Supported
      - Experimental
      - Supported
-     - Experimental
-     - Experimental
-     - Experimental
+     - Supported
+     - Supported
+     - Supported
 
 The following table indicates Bluetooth features supported per SoftDevice:
 
@@ -333,9 +333,9 @@ The following table indicates the software maturity levels of the support for ea
      - Supported
      - Experimental
      - Supported
-     - Experimental
-     - Experimental
-     - Experimental
+     - Supported
+     - Supported
+     - Supported
    * - **Hardware cryptography acceleration**
      - Supported
      - Supported
@@ -344,7 +344,7 @@ The following table indicates the software maturity levels of the support for ea
      - Supported
      - n/a
      - n/a
-     - Experimental
+     - Supported
    * - **Multiple signature keys**
      - Supported
      - Supported
@@ -353,7 +353,7 @@ The following table indicates the software maturity levels of the support for ea
      - Supported
      - --
      - --
-     - Experimental
+     - Supported
    * - **Downgrade prevention**
      - --
      - --
