@@ -47,8 +47,9 @@ jobs:
           df -h "$GITHUB_WORKSPACE"
 
       - name: Generate, sign and upload the SBOM
-        uses: nrfconnect/action-sbom-upload@f5785d3bd598fd2f759352e3030c842216badc2e
+        uses: nrfconnect/action-sbom-upload@6a5f8a308c941413b703f02eaf2cb5dc00ce242f
         with:
+          filename_prefix: "ncs-bm-"
           repository: nrfconnect/sdk-nrf-bm
           nrf_path: nrf
           repo_ref: ${{ inputs.ncs_bm_ref || github.ref_name }}
